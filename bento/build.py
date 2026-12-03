@@ -82,7 +82,7 @@ class Theme:
 
     def chip(self, x, y, w, label, h=27, size=11):
         return (
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{self.chip_bg}" stroke="{self.stroke}"/>'
+            f'<path d="{sketch(x, y, w, h, 8)}" fill="{self.chip_bg}" stroke="{self.stroke}"/>'
             + self.text(x + 21, y + h / 2 + 3.8, label, size, self.ink, 450)
         )
 
@@ -218,11 +218,11 @@ def compose(t: Theme, cards, pos, w, h):
         f'<g transform="translate({24 + x},{24 + y})">{inner(cards[name])}</g>'
         for name, (x, y) in pos.items()
     )
+    bd = sketch(0, 0, w, h, 30)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
 <desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
-<rect width="{w}" height="{h}" rx="30" fill="{t.board}"/>
-<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="30" stroke="{t.board_stroke}"/>
+<path d="{bd}" fill="{t.board}" stroke="{t.board_stroke}"/>
 {groups}
 </svg>
 '''
@@ -256,7 +256,8 @@ def wide(t: Theme):
         "homelab": (0, 3 * CELL_H), "now": (2 * CELL_W, 3 * CELL_H),
         "stack": (3 * CELL_W, 3 * CELL_H), "band": (0, 4 * CELL_H),
     }
-    return compose(t, cards, pos, 4 * CELL_W + 48, 4 * CELL_H + CELL_H // 2 + 48)
+    bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
+    return compose(t, cards, pos, 4 * CELL_W + 48, bottom + 24)
 
 
 def narrow(t: Theme):
