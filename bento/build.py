@@ -51,16 +51,14 @@ def sketch(x, y, w, h, r):
     return d
 
 DARK = dict(
-    bg_top="#1c1915", bg_bot="#15120e", stroke="#ffffff",
-    ink="#ffffff", bright="#ffffff", muted="#a39a88", dim="#6f675a",
-    chip_bg="#201c17", node_bg="#201b16", accent="#ffffff", good="#c3e88d",
-    board="#131009", board_stroke="#ffffff",
+    stroke="#ffffff",
+    ink="#ffffff", bright="#ffffff", muted="#a39a88",
+    accent="#ffffff", good="#c3e88d",
 )
 LIGHT = dict(
-    bg_top="#ffffff", bg_bot="#f4f7fc", stroke="#e2e8f4",
-    ink="#000000", bright="#0f172a", muted="#5c6784", dim="#9aa4bd",
-    chip_bg="#eef2fa", node_bg="#eef2fa", accent="#2456c9", good="#2f7d1c",
-    board="#f7f9fd", board_stroke="#e4e9f3",
+    stroke="#e2e8f4",
+    ink="#000000", bright="#0f172a", muted="#5c6784",
+    accent="#2456c9", good="#2f7d1c",
 )
 
 
@@ -96,10 +94,6 @@ class Theme:
             head = self.text(x + 22, y + 32, label, 11, self.muted)
         return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img">
 <defs>
-  <linearGradient id="bg{uid}{self.key}" x1="0" y1="0" x2="0.35" y2="1">
-    <stop offset="0" stop-color="{self.bg_top}"/>
-    <stop offset="1" stop-color="{self.bg_bot}"/>
-  </linearGradient>
   <clipPath id="clip{uid}{self.key}"><rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="{RX}"/></clipPath>
 </defs>
 <path d="{sketch(x, y, cw, ch, RX)}" fill="none" stroke="{self.stroke}"/>
@@ -144,8 +138,7 @@ def hero(t: Theme, w=576, h=464, s=1.0):
         + t.text(28, 238 * s, "I build services,", 27 * s, t.ink, 500)
         + t.text(28, 274 * s, "then explain how they work.", 27 * s, t.ink, 500)
         + f'<path d="M28 {366 * s} H{w - 28}" stroke="{t.stroke}"/>'
-        + f'<circle cx="31" cy="{400 * s - 4}" r="3.5" fill="{t.good}"/>'
-        + t.text(42, 400 * s, "Open to collaboration", 11.5 * s, t.muted)
+        + t.text(28, 400 * s, "Open to collaboration", 11.5 * s, t.muted)
         + avatar(t, cx, cy, r)
     )
     svg = t.card(w, h, body)
@@ -296,8 +289,7 @@ def mobile_hero(t: Theme):
         + t.text(24, 156, "I build services, then", 19, t.ink, 500)
         + t.text(24, 182, "explain how they work.", 19, t.ink, 500)
         + f'<path d="M24 222 H{CELL_W - 24}" stroke="{t.stroke}"/>'
-        + f'<circle cx="27" cy="248" r="3.2" fill="{t.good}"/>'
-        + t.text(37, 252, "Open to collaboration", 10.5, t.muted)
+        + t.text(24, 252, "Open to collaboration", 10.5, t.muted)
         + avatar(t, cx, cy, r)
     )
     svg = t.card(CELL_W, 272, body)
