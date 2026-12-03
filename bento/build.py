@@ -102,7 +102,7 @@ class Theme:
   </linearGradient>
   <clipPath id="clip{uid}{self.key}"><rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="{RX}"/></clipPath>
 </defs>
-<path d="{sketch(x, y, cw, ch, RX)}" fill="{self.board}" stroke="{self.stroke}"/>
+<path d="{sketch(x, y, cw, ch, RX)}" fill="none" stroke="{self.stroke}"/>
 {head}
 {body}
 </svg>
