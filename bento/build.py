@@ -22,6 +22,33 @@ CELL_W, CELL_H = 288, 232
 
 GITHUB_STACK = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
+SKETCH_FONT = "'Segoe Print','Bradley Hand','Comic Sans MS',cursive"
+
+
+def sketch(x, y, w, h, r):
+    """Rounded rectangle as a wobbly hand-drawn path (sketch look)."""
+    def ctrl(p0, p1, n, j):
+        mx = (p0[0] + p1[0]) / 2 + n[0] * 0.4142 * r
+        my = (p0[1] + p1[1]) / 2 + n[1] * 0.4142 * r
+        return (mx + j[0], my + j[1])
+    corners = [
+        ((x + w - r, y), (x + w, y + r), (0.7071, -0.7071), (1.6, -1.2)),
+        ((x + w, y + h - r), (x + w - r, y + h), (0.7071, 0.7071), (-1.2, 1.8)),
+        ((x + r, y + h), (x, y + h - r), (-0.7071, 0.7071), (-1.4, -1.0)),
+        ((x, y + r), (x + r, y), (-0.7071, -0.7071), (1.0, 1.5)),
+    ]
+    c0 = ctrl(*corners[0]); c1 = ctrl(*corners[1])
+    c2 = ctrl(*corners[2]); c3 = ctrl(*corners[3])
+    d = f"M {x + r} {y}"
+    d += f" H {x + w - r}"
+    d += f" Q {c0[0]:.2f} {c0[1]:.2f} {x + w} {y + r}"
+    d += f" V {y + h - r}"
+    d += f" Q {c1[0]:.2f} {c1[1]:.2f} {x + w - r} {y + h}"
+    d += f" H {x + r}"
+    d += f" Q {c2[0]:.2f} {c2[1]:.2f} {x} {y + h - r}"
+    d += f" V {y + r}"
+    d += f" Q {c3[0]:.2f} {c3[1]:.2f} {x + r} {y} Z"
+    return d
 
 DARK = dict(
     bg_top="#171b28", bg_bot="#11141d", stroke="#252b3d",
@@ -45,7 +72,7 @@ class Theme:
 
     def text(self, x, y, s, size=12, fill=None, weight=400, anchor="start",
              mono=False, ls=0, opacity=1.0):
-        fam = MONO if mono else GITHUB_STACK
+        fam = MONO if mono else SKETCH_FONT
         fill = self.ink if fill is None else fill
         return (
             f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" '
@@ -75,8 +102,7 @@ class Theme:
   </linearGradient>
   <clipPath id="clip{uid}{self.key}"><rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="{RX}"/></clipPath>
 </defs>
-<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="{RX}" fill="url(#bg{uid}{self.key})"/>
-<rect x="{x + 0.5}" y="{y + 0.5}" width="{cw - 1}" height="{ch - 1}" rx="{RX}" stroke="{self.stroke}"/>
+<path d="{sketch(x, y, cw, ch, RX)}" fill="url(#bg{uid}{self.key})" stroke="{self.stroke}"/>
 {head}
 {body}
 </svg>
@@ -121,33 +147,14 @@ def hero(t: Theme, w=576, h=464, s=1.0):
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
 
 
-def path_card(t: Theme, w=576, h=464):
-    nodes = [("client", "HTTP"), ("API", "Go"), ("queue", "async"), ("worker", "retry"), ("Postgres", "SQL")]
-    tags = {1: "gator", 3: "gator"}
-    nw, ng, x0, ny = 84, 18, 24, 190
-    body = t.text(28, 32, "Request path", 11, t.muted)
-    body += t.text(28, 108, "Everything after the request.", 22, t.ink, 500)
-    for i, (n, sub) in enumerate(nodes):
-        x = x0 + i * (nw + ng)
-        live = i in (1, 3)
-        body += (
-            f'<rect x="{x}" y="{ny}" width="{nw}" height="32" rx="8" fill="{t.node_bg}" '
-            f'stroke="{t.accent}" stroke-opacity="{0.8 if live else 0.3}"/>'
-            + t.text(x + nw / 2, ny + 20.5, n, 11, t.ink if live else t.muted, 500, anchor="middle", mono=True)
-            + t.text(x + nw / 2, ny + 54, sub, 9.5, t.muted, 400, anchor="middle", mono=True)
-        )
-        if i in tags:
-            body += t.text(x + nw / 2, ny + 76, tags[i], 8.5, t.accent, 500, anchor="middle", mono=True)
-        if i < len(nodes) - 1:
-            ax = x + nw + 4
-            body += (
-                f'<path d="M{ax} {ny + 16} H{ax + 10}" stroke="{t.muted}" stroke-opacity="0.5"/>'
-                f'<path d="M{ax + 10} {ny + 16} l-4 -2.4 v4.8 z" fill="{t.muted}" fill-opacity="0.5"/>'
-            )
-    body += (
-        f'<path d="M28 318 H{w - 28}" stroke="{t.stroke}"/>'
-        + t.text(28, 352, "go-server-docker and kubernetes-deployment-labs carry it.", 11.5, t.muted)
-        + t.text(28, 380, "Queues, retries, and the log when it breaks.", 11.5, t.muted)
+def bootdev_card(t: Theme, w=576, h=464):
+    body = (
+        t.text(28, 62, "Boot.dev", 22, t.ink, 650)
+        + t.text(28, 92, "Learn backend by building", 13, t.muted)
+        + t.text(28, 124, "Go backend courses:", 12.2, t.muted)
+        + t.text(28, 144, "CICD · web security,", 12.2, t.muted)
+        + t.text(28, 164, "pub/sub · storage.", 12.2, t.muted)
+        + t.text(28, 200, "Boot.dev", 10, t.accent, 500, mono=True)
     )
     return t.card(w, h, body)
 
@@ -224,7 +231,7 @@ def compose(t: Theme, cards, pos, w, h):
 def wide_cards(t: Theme):
     return {
         "hero": hero(t),
-        "path": path_card(t),
+        "bootdev": bootdev_card(t),
         "p1": project_card(t, "gator",
                            ["An RSS aggregator: fetch feeds,", "store posts, serve them, keep", "the store current."], "Go · Postgres"),
         "p2": project_card(t, "go-server-docker",
@@ -243,7 +250,7 @@ def wide_cards(t: Theme):
 def wide(t: Theme):
     cards = wide_cards(t)
     pos = {
-        "hero": (0, 0), "path": (2 * CELL_W, 0),
+        "hero": (0, 0), "bootdev": (2 * CELL_W, 0),
         "p1": (0, 2 * CELL_H), "p2": (CELL_W, 2 * CELL_H),
         "p3": (2 * CELL_W, 2 * CELL_H), "p4": (3 * CELL_W, 2 * CELL_H),
         "homelab": (0, 3 * CELL_H), "now": (2 * CELL_W, 3 * CELL_H),
@@ -255,14 +262,14 @@ def wide(t: Theme):
 def narrow(t: Theme):
     cards = {
         "hero": mobile_hero(t),
-        "path": mobile_path(t),
+        "bootdev": bootdev_card(t, CELL_W, 232),
         "p1": wide_cards(t)["p1"], "p2": wide_cards(t)["p2"],
         "p3": wide_cards(t)["p3"], "p4": wide_cards(t)["p4"],
         "homelab": mobile_homelab(t),
         "stack": stack_card(t),
         "band": mobile_band(t),
     }
-    order = ["hero", "path", "p1", "p2", "p3", "p4", "homelab", "stack", "band"]
+    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "homelab", "stack", "band"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
@@ -286,26 +293,6 @@ def mobile_hero(t: Theme):
     )
     svg = t.card(CELL_W, 272, body)
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
-
-
-def mobile_path(t: Theme):
-    nodes = [("client", "HTTP"), ("API", "Go"), ("queue", "async"), ("worker", "retry"), ("Postgres", "SQL")]
-    h = 424
-    body = t.text(28, 32, "Request path", 11, t.muted)
-    body += t.text(24, 84, "Everything after", 19, t.ink, 500)
-    body += t.text(24, 108, "the request.", 19, t.ink, 500)
-    ny = 136
-    for i, (n, sub) in enumerate(nodes):
-        y = ny + i * 50
-        body += (
-            f'<rect x="24" y="{y}" width="112" height="30" rx="8" fill="{t.node_bg}" stroke="{t.accent}" stroke-opacity="0.55"/>'
-            + t.text(80, y + 19.5, n, 10.5, t.ink, 500, anchor="middle", mono=True)
-            + t.text(148, y + 19.5, sub, 9.5, t.muted, 400, mono=True)
-        )
-        if i < len(nodes) - 1:
-            body += f'<path d="M80 {y + 32} v12" stroke="{t.muted}" stroke-opacity="0.4"/>'
-    body += t.text(24, 396, "go-server-docker · kubernetes-deployment-labs", 9.5, t.muted, 400, mono=True)
-    return t.card(CELL_W, h, body)
 
 
 def mobile_homelab(t: Theme):
