@@ -52,13 +52,13 @@ def sketch(x, y, w, h, r):
 
 DARK = dict(
     bg_top="#1c1915", bg_bot="#15120e", stroke="#2f2a24",
-    ink="#ece5d8", bright="#f7f1e3", muted="#a39a88", dim="#6f675a",
+    ink="#000000", bright="#f7f1e3", muted="#a39a88", dim="#6f675a",
     chip_bg="#201c17", node_bg="#201b16", accent="#82aaff", good="#c3e88d",
     board="#131009", board_stroke="#2a251d",
 )
 LIGHT = dict(
     bg_top="#ffffff", bg_bot="#f4f7fc", stroke="#e2e8f4",
-    ink="#26304a", bright="#0f172a", muted="#5c6784", dim="#9aa4bd",
+    ink="#000000", bright="#0f172a", muted="#5c6784", dim="#9aa4bd",
     chip_bg="#eef2fa", node_bg="#eef2fa", accent="#2456c9", good="#2f7d1c",
     board="#f7f9fd", board_stroke="#e4e9f3",
 )
@@ -73,7 +73,7 @@ class Theme:
     def text(self, x, y, s, size=12, fill=None, weight=400, anchor="start",
              mono=False, ls=0, opacity=1.0):
         fam = MONO if mono else SKETCH_FONT
-        fill = self.ink if fill is None else fill
+        fill = "#000000"  # font always black
         return (
             f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" '
             f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" '
