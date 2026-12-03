@@ -341,6 +341,10 @@ readme = f'''<div align="center">
   <img src="{PREFIX}bento-light.svg" width="100%" alt="{html.escape(ALT, quote=True)}">
 </picture>
 
+<p align="left">
+  <img src="https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail" alt="Boot.dev profile card" />
+</p>
+
 <br>
 
 <sub><b>Selected work</b> — <a href="https://github.com/Hamadn/gator">gator</a> · <a href="https://github.com/Hamadn/go-server-docker">go-server-docker</a> · <a href="https://github.com/Hamadn/rag-search-engine">rag-search-engine</a> · <a href="https://github.com/Hamadn/kubernetes-deployment-labs">kubernetes-deployment-labs</a></sub>
