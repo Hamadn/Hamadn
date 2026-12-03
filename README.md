@@ -1,14 +1,15 @@
 <div align="center">
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="bento/bento-mobile.svg">
+  <source media="(max-width: 600px)" srcset="bento/bento-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="bento/bento.svg">
-  <source media="(prefers-color-scheme: light)" srcset="bento/bento-light.svg">
-  <img src="bento/bento.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Go, Python, Linux, Kubernetes. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. Homelab sandbox with no exposed services.">
+  <img src="bento/bento-light.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.">
 </picture>
 
 <br>
 
-<sub><b>Selected work</b> — <a href="https://github.com/Hamadn/gator">gator</a> · <a href="https://github.com/Hamadn/go-server-docker">go-server-docker</a> · <a href="https://github.com/Hamadn/rag-search-engine">rag-search-engine</a> · <a href="https://github.com/Hamadn/kubernetes-deployment-labs">kubernetes-labs</a></sub>
+<sub><b>Selected work</b> — <a href="https://github.com/Hamadn/gator">gator</a> · <a href="https://github.com/Hamadn/go-server-docker">go-server-docker</a> · <a href="https://github.com/Hamadn/rag-search-engine">rag-search-engine</a> · <a href="https://github.com/Hamadn/kubernetes-deployment-labs">kubernetes-deployment-labs</a></sub>
 
 <br><br>
 
