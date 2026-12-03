@@ -151,10 +151,11 @@ def bootdev_card(t: Theme, w=576, h=464):
         urllib.request.urlretrieve("https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail", src)
     b64 = base64.b64encode(src.read_bytes()).decode()
     iw, ih = 640, 360
-    scale = min((w - 12) / iw, (h - 12) / ih)
+    pad = PAD + 8  # framed + padded inside the sketch card
+    scale = min((w - 2 * pad) / iw, (h - 2 * pad) / ih)
     iw2, ih2 = iw * scale, ih * scale
-    x = 6 + (w - 12 - iw2) / 2
-    y = 6 + (h - 12 - ih2) / 2
+    x = pad + (w - 2 * pad - iw2) / 2
+    y = pad + (h - 2 * pad - ih2) / 2
     body = (
         f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{iw2}" height="{ih2}" preserveAspectRatio="xMidYMid meet"/>'
     )
