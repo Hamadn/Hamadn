@@ -82,7 +82,7 @@ class Theme:
 
     def chip(self, x, y, w, label, h=27, size=11):
         return (
-            f'<path d="{sketch(x, y, w, h, 8)}" fill="{self.chip_bg}" stroke="{self.stroke}"/>'
+            f'<path d="{sketch(x, y, w, h, 8)}" fill="none" stroke="{self.stroke}"/>'
             + self.text(x + 21, y + h / 2 + 3.8, label, size, self.ink, 450)
         )
 
