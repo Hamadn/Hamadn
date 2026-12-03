@@ -348,6 +348,12 @@ readme = f'''<p align="center">
 
 <br>
 
+<p align="center">
+  <img src="https://angusu.de/icon-marquee/api/Hamadn/Hamadn.svg?include=go,python,linux,docker,kubernetes,postgresql&name=Hamad&height=56&gap=14&width=760&speed=40&edgeFade=24" alt="Hamad's tech stack marquee" width="760">
+</p>
+
+<br>
+
 <div align="center">
 
 <picture>
@@ -356,10 +362,6 @@ readme = f'''<p align="center">
   <source media="(prefers-color-scheme: dark)" srcset="{PREFIX}bento.svg">
   <img src="{PREFIX}bento-light.svg" width="100%" alt="{html.escape(ALT, quote=True)}">
 </picture>
-
-<p align="center">
-  <img src="https://angusu.de/icon-marquee/api/Hamadn/Hamadn.svg?include=go,python,linux,docker,kubernetes,postgresql&name=Hamad&height=56&gap=14&width=760&speed=40&edgeFade=24" alt="Hamad's tech stack marquee" width="760">
-</p>
 
 <br>
 

@@ -4,6 +4,12 @@
 
 <br>
 
+<p align="center">
+  <img src="https://angusu.de/icon-marquee/api/Hamadn/Hamadn.svg?include=go,python,linux,docker,kubernetes,postgresql&name=Hamad&height=56&gap=14&width=760&speed=40&edgeFade=24" alt="Hamad's tech stack marquee" width="760">
+</p>
+
+<br>
+
 <div align="center">
 
 <picture>
@@ -12,10 +18,6 @@
   <source media="(prefers-color-scheme: dark)" srcset="bento/bento.svg">
   <img src="bento/bento-light.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.">
 </picture>
-
-<p align="center">
-  <img src="https://angusu.de/icon-marquee/api/Hamadn/Hamadn.svg?include=go,python,linux,docker,kubernetes,postgresql&name=Hamad&height=56&gap=14&width=760&speed=40&edgeFade=24" alt="Hamad's tech stack marquee" width="760">
-</p>
 
 <br>
 
