@@ -148,13 +148,17 @@ def hero(t: Theme, w=576, h=464, s=1.0):
 
 
 def bootdev_card(t: Theme, w=576, h=464):
+    src = OUT / "bootdev.png"
+    if not src.exists():
+        urllib.request.urlretrieve("https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail", src)
+    b64 = base64.b64encode(src.read_bytes()).decode()
+    iw, ih = 640, 360
+    scale = min((w - 12) / iw, (h - 12) / ih)
+    iw2, ih2 = iw * scale, ih * scale
+    x = 6 + (w - 12 - iw2) / 2
+    y = 6 + (h - 12 - ih2) / 2
     body = (
-        t.text(28, 62, "Boot.dev", 22, t.ink, 650)
-        + t.text(28, 92, "Learn backend by building", 13, t.muted)
-        + t.text(28, 124, "Go backend courses:", 12.2, t.muted)
-        + t.text(28, 144, "CICD · web security,", 12.2, t.muted)
-        + t.text(28, 164, "pub/sub · storage.", 12.2, t.muted)
-        + t.text(28, 200, "Boot.dev", 10, t.accent, 500, mono=True)
+        f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{iw2}" height="{ih2}" preserveAspectRatio="xMidYMid meet"/>'
     )
     return t.card(w, h, body)
 
@@ -340,10 +344,6 @@ readme = f'''<div align="center">
   <source media="(prefers-color-scheme: dark)" srcset="{PREFIX}bento.svg">
   <img src="{PREFIX}bento-light.svg" width="100%" alt="{html.escape(ALT, quote=True)}">
 </picture>
-
-<p align="left">
-  <img src="https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail" alt="Boot.dev profile card" />
-</p>
 
 <br>
 
