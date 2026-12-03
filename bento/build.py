@@ -22,7 +22,7 @@ CELL_W, CELL_H = 288, 232
 
 GITHUB_STACK = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
-SKETCH_FONT = "'Segoe Print','Bradley Hand','Comic Sans MS',cursive"
+SKETCH_FONT = "'Brush Script MT','Segoe Script','Bradley Hand','Comic Sans MS',cursive"
 
 
 def sketch(x, y, w, h, r):
