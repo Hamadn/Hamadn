@@ -134,9 +134,9 @@ def hero(t: Theme, w=576, h=464, s=1.0):
     cx, cy, r = w - 86, 92 * s, 58 * s
     body = (
         t.text(28, 118 * s, "Hamad Noor", 44 * s, t.bright, 650)
-        + t.text(28, 148 * s, "Backend developer in Dubai", 13 * s, t.muted, 500, mono=True)
-        + t.text(28, 238 * s, "I build services,", 27 * s, t.ink, 500)
-        + t.text(28, 274 * s, "then explain how they work.", 27 * s, t.ink, 500)
+        + t.text(28, 148 * s, "Full-stack, backend-focused engineer in Dubai", 12 * s, t.muted, 500, mono=True)
+        + t.text(28, 238 * s, "Building reliable Go and Python", 26 * s, t.ink, 500)
+        + t.text(28, 274 * s, "services, using AI with notes to engineer.", 26 * s, t.ink, 500)
         + f'<path d="M28 {366 * s} H{w - 28}" stroke="{t.stroke}"/>'
         + t.text(28, 400 * s, "Open to collaboration", 11.5 * s, t.muted)
         + avatar(t, cx, cy, r)
@@ -272,9 +272,9 @@ def mobile_hero(t: Theme):
     cx, cy, r = 44, 56, 34
     body = (
         t.text(92, 50, "Hamad Noor", 26, t.bright, 650)
-        + t.text(92, 72, "Backend developer in Dubai", 9.8, t.muted, 500, mono=True)
-        + t.text(24, 156, "I build services, then", 19, t.ink, 500)
-        + t.text(24, 182, "explain how they work.", 19, t.ink, 500)
+        + t.text(92, 72, "Full-stack, backend-focused engineer in Dubai", 9, t.muted, 500, mono=True)
+        + t.text(24, 156, "Building reliable Go and Python", 18, t.ink, 500)
+        + t.text(24, 182, "services, using AI with notes to engineer.", 18, t.ink, 500)
         + f'<path d="M24 222 H{CELL_W - 24}" stroke="{t.stroke}"/>'
         + t.text(24, 252, "Open to collaboration", 10.5, t.muted)
         + avatar(t, cx, cy, r)
