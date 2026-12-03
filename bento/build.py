@@ -51,10 +51,10 @@ def sketch(x, y, w, h, r):
     return d
 
 DARK = dict(
-    bg_top="#171b28", bg_bot="#11141d", stroke="#252b3d",
-    ink="#d7e0ff", bright="#e8efff", muted="#8591b5", dim="#4d5878",
-    chip_bg="#1e2436", node_bg="#1b2133", accent="#82aaff", good="#c3e88d",
-    board="#0d1117", board_stroke="#1b2130",
+    bg_top="#1c1915", bg_bot="#15120e", stroke="#2f2a24",
+    ink="#ece5d8", bright="#f7f1e3", muted="#a39a88", dim="#6f675a",
+    chip_bg="#201c17", node_bg="#201b16", accent="#82aaff", good="#c3e88d",
+    board="#131009", board_stroke="#2a251d",
 )
 LIGHT = dict(
     bg_top="#ffffff", bg_bot="#f4f7fc", stroke="#e2e8f4",
