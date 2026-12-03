@@ -117,6 +117,11 @@ def avatar_bytes() -> bytes:
     return path.read_bytes()
 
 
+BANNER = OUT / "banner.jpg"
+if not BANNER.exists():
+    BANNER.write_bytes(Path("/home/hamad/Downloads/banner.jpg").read_bytes())
+
+
 def avatar(t: Theme, cx, cy, r):
     b64 = base64.b64encode(avatar_bytes()).decode()
     return (
@@ -223,10 +228,13 @@ def compose(t: Theme, cards, pos, w, h):
         for name, (x, y) in pos.items()
     )
     bd = sketch(0, 0, w, h, 30)
+    b64 = base64.b64encode(BANNER.read_bytes()).decode()
+    bg = f'<image href="data:image/jpeg;base64,{b64}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
 <desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
-<path d="{bd}" fill="{t.board}" stroke="{t.board_stroke}"/>
+{bg}
+<path d="{bd}" fill="none" stroke="{t.board_stroke}"/>
 {groups}
 </svg>
 '''
