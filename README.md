@@ -4,6 +4,12 @@
 
 <br>
 
+**Backend developer in Dubai.** I build services, then explain how they work.
+
+**Contact** — Dubai · <a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
+
+<br>
+
 <p align="center">
   <img src="https://angusu.de/icon-marquee/api/Hamadn/Hamadn.svg?include=go,python,linux,docker,kubernetes,postgresql,opencode&name=Hamad&height=56&gap=14&width=760&speed=40&edgeFade=24" alt="Hamad's tech stack marquee" width="760">
 </p>
@@ -19,19 +25,27 @@
   <img src="bento/bento-light.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.">
 </picture>
 
+</div>
+
 <br>
 
-<sub><b>Selected work</b> — <a href="https://github.com/Hamadn/gator">gator</a> · <a href="https://github.com/Hamadn/go-server-docker">go-server-docker</a> · <a href="https://github.com/Hamadn/rag-search-engine">rag-search-engine</a> · <a href="https://github.com/Hamadn/kubernetes-deployment-labs">kubernetes-deployment-labs</a></sub>
+## Selected work
 
-<br><br>
+- **[gator](https://github.com/Hamadn/gator)** — RSS aggregator: fetch feeds, store posts, serve them, keep the store current. `Go · Postgres`
+- **[go-server-docker](https://github.com/Hamadn/go-server-docker)** — Go service from source to a running container: build, image, run. `Go · Docker`
+- **[rag-search-engine](https://github.com/Hamadn/rag-search-engine)** — retrieval built by hand: chunk, embed, rank. `Python · Postgres`
+- **[kubernetes-deployment-labs](https://github.com/Hamadn/kubernetes-deployment-labs)** — backend workloads deployed, broken, and recovered until the manifests hold. `K8s · YAML`
 
-<sub>Dubai — <a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a></sub>
-
-</div>
+<br>
 
 ## Boot.dev
 
 **16 courses completed · 6 projects completed** on [Boot.dev](https://www.boot.dev/u/hamadnoor)
+
+<details>
+<summary><b>Show completed courses &amp; projects (16 + 6)</b></summary>
+
+<br>
 
 ### Completed courses
 
@@ -64,3 +78,5 @@
 | Build an AI Agent in Python | Jan 28, 2026 | [ai-agent](https://github.com/Hamadn/ai-agent) | [View certificate](https://www.boot.dev/certificates/a80b900f-caf4-4a3a-bf38-53d13dee7d6f) |
 | Build Asteroids using Python and Pygame | Jan 8, 2026 | [asteroids_pygame](https://github.com/Hamadn/asteroids_pygame) | [View certificate](https://www.boot.dev/certificates/739d4d64-38d1-411d-a665-5b3bc1b5a37a) |
 | Build a BookBot in Python | Jan 2, 2026 | [bookbot](https://github.com/Hamadn/bookbot) | [View certificate](https://www.boot.dev/certificates/1d2b42cb-4720-4c8f-adc2-4ffdbc1c7c98) |
+
+</details>
