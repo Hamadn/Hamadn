@@ -84,3 +84,15 @@
 | Build a BookBot in Python | Jan 2, 2026 | [bookbot](https://github.com/Hamadn/bookbot) | [View certificate](https://www.boot.dev/certificates/1d2b42cb-4720-4c8f-adc2-4ffdbc1c7c98) |
 
 </details>
+
+<br>
+
+## GitHub stats
+
+<p align="center">
+  <img src="profile/stats.svg" alt="GitHub stats" width="49%">
+  <img src="profile/top-langs.svg" alt="Top languages" width="49%">
+</p>
+<p align="center">
+  <img src="profile/streak.svg" alt="GitHub streak" width="60%">
+</p>

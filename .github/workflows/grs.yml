@@ -19,7 +19,7 @@ jobs:
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=tokyonight
+          options: username=${{ github.repository_owner }}&show_icons=true&theme=transparent&hide_border=true&bg_color=00000000&title_color=000000&text_color=000000&icon_color=2456c9&border_color=e2e8f4&ring_color=2456c9&hide_border=true
           path: profile/stats.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -27,14 +27,14 @@ jobs:
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&theme=tokyonight&locale=en
+          options: username=${{ github.repository_owner }}&layout=compact&theme=transparent&hide_border=true&bg_color=00000000&title_color=000000&text_color=000000&locale=en&border_color=e2e8f4
           path: profile/top-langs.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate streak card
         uses: DenverCoder1/github-readme-streak-stats@main
         with:
-          options: user=${{ github.repository_owner }}&theme=dark
+          options: user=${{ github.repository_owner }}&theme=transparent&hide_border=true&background=00000000&stroke=e2e8f4&ring=2456c9&fire=c3e88d&currStreakNum=000000&sideNums=000000&currStreakLabel=2456c9&sideLabels=5c6784&dates=5c6784&border=00000000
           path: profile/streak.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
