@@ -231,8 +231,8 @@ def compose(t: Theme, cards, pos, w, h):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
 <desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
-<rect width="{w}" height="{h}" fill="{t.board}"/>
-<path d="{bd}" fill="{t.board}" stroke="{t.board_stroke}"/>
+<rect width="{w}" height="{h}" fill="none"/>
+<path d="{bd}" fill="none" stroke="{t.board_stroke}"/>
 {groups}
 </svg>
 '''

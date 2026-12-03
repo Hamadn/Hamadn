@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1068" viewBox="0 0 1200 1068" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
 <desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
-<rect width="1200" height="1068" fill="#131009"/>
-<path d="M 30 0 H 1170 Q 1195.39 5.01 1200 30 V 1038 Q 1192.59 1063.59 1170 1068 H 30 Q 4.81 1060.79 0 1038 V 30 Q 7.21 7.71 30 0 Z" fill="#131009" stroke="#2a251d"/>
+<rect width="1200" height="1068" fill="none"/>
+<path d="M 30 0 H 1170 Q 1195.39 5.01 1200 30 V 1038 Q 1192.59 1063.59 1170 1068 H 30 Q 4.81 1060.79 0 1038 V 30 Q 7.21 7.71 30 0 Z" fill="none" stroke="#2a251d"/>
 <g transform="translate(24,24)">
 <defs>
   <linearGradient id="bg1d" x1="0" y1="0" x2="0.35" y2="1">
