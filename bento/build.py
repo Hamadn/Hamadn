@@ -357,9 +357,9 @@ readme = f'''<p align="center">
 <div align="center">
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="{PREFIX}bento-mobile.svg">
+  <source media="(max-width: 600px)" srcset="{PREFIX}bento-mobile.svg">
   <source media="(max-width: 600px)" srcset="{PREFIX}bento-mobile-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="{PREFIX}bento.svg">
+  <source srcset="{PREFIX}bento.svg">
   <img src="{PREFIX}bento-light.svg" width="100%" alt="{html.escape(ALT, quote=True)}">
 </picture>
 
