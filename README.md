@@ -90,9 +90,9 @@
 ## GitHub stats
 
 <p align="center">
-  <img src="profile/stats.svg" alt="GitHub stats" width="49%">
-  <img src="profile/top-langs.svg" alt="Top languages" width="49%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/stats-dark.svg"><img src="profile/stats.svg" alt="GitHub stats" width="49%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/top-langs-dark.svg"><img src="profile/top-langs.svg" alt="Top languages" width="49%"></picture>
 </p>
 <p align="center">
-  <img src="profile/streak.svg" alt="GitHub streak" width="60%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/streak-dark.svg"><img src="profile/streak.svg" alt="GitHub streak" width="60%"></picture>
 </p>
