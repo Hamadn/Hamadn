@@ -99,7 +99,7 @@
           y="0.5"
           rx="4.5"
           height="99%"
-          stroke="#e2e8f4"
+          stroke="none"
           width="299"
           fill="#00000000"
           stroke-opacity="0"
@@ -130,7 +130,7 @@
       
   
       <mask id="rect-mask">
-          <rect x="0" y="0" width="250" height="8" fill="white" rx="5"/>
+          <rect x="0" y="0" width="250" height="8" fill="none" rx="5"/>
         </mask>
         
         <rect
