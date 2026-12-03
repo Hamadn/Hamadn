@@ -340,7 +340,7 @@ readme = f'''<p align="center">
 
 <div align="center">
 
-**Backend developer in Dubai building reliable services in Go and Python.**
+**Full-stack, backend-focused engineer in Dubai. Go + Python. AI + notes to engineer.**
 
 <a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
 
