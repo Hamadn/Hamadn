@@ -51,10 +51,10 @@ def sketch(x, y, w, h, r):
     return d
 
 DARK = dict(
-    bg_top="#1c1915", bg_bot="#15120e", stroke="#2f2a24",
-    ink="#000000", bright="#f7f1e3", muted="#a39a88", dim="#6f675a",
-    chip_bg="#201c17", node_bg="#201b16", accent="#82aaff", good="#c3e88d",
-    board="#131009", board_stroke="#2a251d",
+    bg_top="#1c1915", bg_bot="#15120e", stroke="#ffffff",
+    ink="#ffffff", bright="#ffffff", muted="#a39a88", dim="#6f675a",
+    chip_bg="#201c17", node_bg="#201b16", accent="#ffffff", good="#c3e88d",
+    board="#131009", board_stroke="#ffffff",
 )
 LIGHT = dict(
     bg_top="#ffffff", bg_bot="#f4f7fc", stroke="#e2e8f4",
@@ -73,7 +73,7 @@ class Theme:
     def text(self, x, y, s, size=12, fill=None, weight=400, anchor="start",
              mono=False, ls=0, opacity=1.0):
         fam = MONO if mono else SKETCH_FONT
-        fill = "#000000"  # font always black
+        fill = "#ffffff" if self.key == "d" else "#000000"  # font: white on dark, black on light
         return (
             f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" '
             f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" '
@@ -355,9 +355,9 @@ readme = f'''<p align="center">
 <div align="center">
 
 <picture>
-  <source media="(max-width: 600px)" srcset="{PREFIX}bento-mobile.svg">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="{PREFIX}bento-mobile.svg">
   <source media="(max-width: 600px)" srcset="{PREFIX}bento-mobile-light.svg">
-  <source srcset="{PREFIX}bento.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="{PREFIX}bento.svg">
   <img src="{PREFIX}bento-light.svg" width="100%" alt="{html.escape(ALT, quote=True)}">
 </picture>
 
