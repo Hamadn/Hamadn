@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="bento/banner.jpg" alt="Hamad Noor — banner" width="800">
+</p>
+
+<br>
+
 <div align="center">
 
 <picture>

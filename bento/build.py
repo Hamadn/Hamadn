@@ -228,13 +228,11 @@ def compose(t: Theme, cards, pos, w, h):
         for name, (x, y) in pos.items()
     )
     bd = sketch(0, 0, w, h, 30)
-    b64 = base64.b64encode(BANNER.read_bytes()).decode()
-    bg = f'<image href="data:image/jpeg;base64,{b64}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
 <desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
-{bg}
-<path d="{bd}" fill="none" stroke="{t.board_stroke}"/>
+<rect width="{w}" height="{h}" fill="{t.board}"/>
+<path d="{bd}" fill="{t.board}" stroke="{t.board_stroke}"/>
 {groups}
 </svg>
 '''
@@ -344,7 +342,13 @@ light = Theme(LIGHT, "l")
 PREFIX = "bento/" if OUT.name == "bento" else ""
 ALT = ("Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, "
        "rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.")
-readme = f'''<div align="center">
+readme = f'''<p align="center">
+  <img src="bento/banner.jpg" alt="Hamad Noor — banner" width="800">
+</p>
+
+<br>
+
+<div align="center">
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="{PREFIX}bento-mobile.svg">
