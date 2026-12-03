@@ -342,7 +342,9 @@ light = Theme(LIGHT, "l")
 PREFIX = "bento/" if OUT.name == "bento" else ""
 ALT = ("Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, "
        "rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.")
-readme = f'''<p align="center">
+readme = f'''<div style="background-color:#f7f9fd; padding: 4px 0 12px;">
+
+<p align="center">
   <img src="bento/banner.jpg" alt="Hamad Noor — banner" width="800">
 </p>
 

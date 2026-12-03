@@ -1,3 +1,5 @@
+<div style="background-color:#f7f9fd; padding: 4px 0 12px;">
+
 <p align="center">
   <img src="bento/banner.jpg" alt="Hamad Noor — banner" width="800">
 </p>
