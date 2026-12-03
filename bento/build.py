@@ -170,17 +170,6 @@ def project_card(t: Theme, name, lines, stack):
     return t.card(CELL_W, CELL_H, body)
 
 
-def homelab(t: Theme, w=576):
-    body = t.text(28, 32, "Homelab", 11, t.muted)
-    body += t.text(28, 112, "0 services exposed", 26, t.good, 550)
-    body += t.text(28, 146, "Self-hosted and LAN-only.", 12.5, t.muted)
-    body += t.text(28, 168, "Where the backend gets tested.", 12.5, t.muted)
-    body += f'<path d="M330 40 V192" stroke="{t.stroke}"/>'
-    for i, item in enumerate(["Proxmox", "ZFS", "Docker", "Postgres"]):
-        body += t.text(356, 68 + i * 34, item, 11.5, t.muted, 400, mono=True)
-    return t.card(w, CELL_H, body)
-
-
 def now_card(t: Theme):
     body = (
         t.text(28, 32, "Now · Dec 2026", 11, t.muted)
@@ -222,7 +211,7 @@ def compose(t: Theme, cards, pos, w, h):
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Hamad Noor — backend developer in Dubai</title>
-<desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.</desc>
+<desc id="desc">Bento profile: backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs.</desc>
 <rect width="{w}" height="{h}" fill="none"/>
 {groups}
 </svg>
@@ -241,7 +230,6 @@ def wide_cards(t: Theme):
                            ["Retrieval built by hand, to see", "what the libraries hide: chunk,", "embed, rank."], "Python · Postgres"),
         "p4": project_card(t, "kubernetes-deployment-labs",
                            ["Backend workloads deployed,", "broken, and recovered until", "the manifests hold."], "K8s · YAML"),
-        "homelab": homelab(t),
         "now": now_card(t),
         "stack": stack_card(t),
         "band": band(t),
@@ -254,8 +242,7 @@ def wide(t: Theme):
         "hero": (0, 0), "bootdev": (2 * CELL_W, 0),
         "p1": (0, 2 * CELL_H), "p2": (CELL_W, 2 * CELL_H),
         "p3": (2 * CELL_W, 2 * CELL_H), "p4": (3 * CELL_W, 2 * CELL_H),
-        "homelab": (0, 3 * CELL_H), "now": (2 * CELL_W, 3 * CELL_H),
-        "stack": (3 * CELL_W, 3 * CELL_H), "band": (0, 4 * CELL_H),
+        "now": (CELL_W, 3 * CELL_H), "stack": (2 * CELL_W, 3 * CELL_H), "band": (0, 4 * CELL_H),
     }
     bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
     return compose(t, cards, pos, 4 * CELL_W + 48, bottom + 24)
@@ -267,11 +254,10 @@ def narrow(t: Theme):
         "bootdev": bootdev_card(t, CELL_W, 232),
         "p1": wide_cards(t)["p1"], "p2": wide_cards(t)["p2"],
         "p3": wide_cards(t)["p3"], "p4": wide_cards(t)["p4"],
-        "homelab": mobile_homelab(t),
         "stack": stack_card(t),
         "band": mobile_band(t),
     }
-    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "homelab", "stack", "band"]
+    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "stack", "band"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
@@ -296,19 +282,6 @@ def mobile_hero(t: Theme):
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
 
 
-def mobile_homelab(t: Theme):
-    body = (
-        t.text(28, 32, "Homelab", 11, t.muted)
-        + t.text(24, 78, "0 services", 20, t.good, 550)
-        + t.text(24, 102, "exposed", 20, t.good, 550)
-        + t.text(24, 136, "Proxmox, ZFS, Docker,", 11.5, t.muted)
-        + t.text(24, 154, "Postgres. LAN-only,", 11.5, t.muted)
-        + t.text(24, 172, "where the backend gets", 11.5, t.muted)
-        + t.text(24, 190, "tested.", 11.5, t.muted)
-    )
-    return t.card(CELL_W, CELL_H, body)
-
-
 def mobile_band(t: Theme):
     body = (
         t.text(24, 44, "Working principle", 11, t.muted)
@@ -331,7 +304,7 @@ light = Theme(LIGHT, "l")
 
 PREFIX = "bento/" if OUT.name == "bento" else ""
 ALT = ("Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, "
-       "rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.")
+       "rag-search-engine, kubernetes-deployment-labs.")
 readme = f'''<p align="center">
   <img src="bento/banner.jpg" alt="Hamad Noor — banner" width="800">
 </p>

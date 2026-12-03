@@ -26,7 +26,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="bento/bento-mobile.svg">
   <source media="(max-width: 600px)" srcset="bento/bento-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="bento/bento.svg">
-  <img src="bento/bento-light.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs. A self-hosted homelab with no services exposed.">
+  <img src="bento/bento-light.svg" width="100%" alt="Hamad Noor — backend developer in Dubai. Selected work: gator, go-server-docker, rag-search-engine, kubernetes-deployment-labs.">
 </picture>
 
 </div>
