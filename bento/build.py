@@ -427,16 +427,6 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
     return t.card(w, h, body)
 
 
-def band(t: Theme, w=None, h=124):
-    w = w or W(3)
-    body = (
-        t.text(PAD_T, 40, "Working principle", 14, t.muted)
-        + t.text(PAD_T, 74, "Understand the layer below the one you're working on.", 22, t.ink, 500)
-        + t.text(PAD_T, 102, "Backend services · Linux · Dubai", 13.5, t.muted)
-    )
-    return t.card(w, h, body)
-
-
 # --------------------------------------------------------------------- layouts
 def inner(svg: str) -> str:
     return svg[svg.index(">") + 1: svg.rindex("</svg>")]
@@ -473,7 +463,6 @@ def wide_cards(t: Theme):
         "languages": languages_card(t, CELL_W),
         "stats": stats_card(t),
         "contrib": contrib_card(t, W(3)),
-        "band": band(t),
     }
 
 
@@ -488,7 +477,6 @@ def wide(t: Theme):
     row3 = row2 + hh("bootdev") + gap
     row4 = row3 + hh("p3") + gap
     row5 = row4 + hh("stack") + gap
-    row6 = row5 + hh("contrib") + gap
     pos = {
         # full-width hero
         "hero": (0, 0),
@@ -499,7 +487,6 @@ def wide(t: Theme):
         "p3": (0, row3), "p4": (step, row3), "now": (2 * step, row3),
         "stack": (0, row4), "stats": (step, row4), "languages": (2 * step, row4),
         "contrib": (0, row5),
-        "band": (0, row6),
     }
     bottom = max(y + hh(n) for n, (x, y) in pos.items())
     return compose(t, cards, pos, W(3) + 48, bottom + 48)
@@ -516,10 +503,9 @@ def narrow(t: Theme):
         "languages": languages_card(t, CELL_W),
         "stats": stats_card(t),
         "contrib": contrib_card(t, CELL_W),
-        "band": mobile_band(t),
     }
     order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack",
-             "languages", "stats", "contrib", "band"]
+             "languages", "stats", "contrib"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
@@ -543,17 +529,6 @@ def mobile_hero(t: Theme):
     )
     svg = t.card(CELL_W, 272, body)
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
-
-
-def mobile_band(t: Theme):
-    body = (
-        t.text(PAD_T, 40, "Working principle", 14, t.muted)
-        + t.text(PAD_T, 80, "Understand the layer", 20, t.ink, 500)
-        + t.text(PAD_T, 106, "below the one you're", 20, t.ink, 500)
-        + t.text(PAD_T, 132, "working on.", 20, t.ink, 500)
-        + t.text(PAD_T, 168, "Backend services · Linux · Dubai", 12.5, t.muted)
-    )
-    return t.card(CELL_W, CELL_H, body)
 
 
 dark = Theme(DARK, "d")
