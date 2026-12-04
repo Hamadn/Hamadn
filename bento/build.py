@@ -16,6 +16,7 @@ import datetime
 import html
 import json
 import os
+import re
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -309,7 +310,12 @@ def bootdev_card(t: Theme, w=W(2)):
     body = (
         f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{inner_w}" height="{inner_h}" preserveAspectRatio="xMidYMid meet"/>'
     )
-    return t.card(w, h, body)
+    svg = t.card(w, h, body)
+    # Clip the image to the card's rounded-corner path so square image
+    # corners can never poke out of the wobbly hand-drawn corners.
+    clip_id = re.search(r'clipPath id="([^"]+)"', svg).group(1)
+    svg = svg.replace('<image href=', f'<image clip-path="url(#{clip_id})" href=')
+    return svg
 
 
 PROJ_H = 160  # compact row height; two of these + a gutter line up with boot.dev
