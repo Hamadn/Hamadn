@@ -268,11 +268,11 @@ def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
         (stats.get("contributed", 0), "contributed"),
         (stats.get("active_days", 0), "active days"),
     ]
-    body = t.text(PAD_T, 36, "GitHub", 14, t.muted)
+    body = t.text(PAD_T, 40, "GitHub", 14, t.muted)
     colw = (w - 2 * PAD_T) / 2
     for i, (value, label) in enumerate(items):
         x = PAD_T + (i % 2) * colw
-        y = 80 + (i // 2) * 50
+        y = 84 + (i // 2) * 50
         body += t.text(x, y, f"{value:,}", 29, t.ink, 650)
         body += t.text(x, y + 19, label, 11.5, t.muted, 500, mono=True)
     return t.card(w, h, body)
@@ -317,8 +317,8 @@ PROJ_H = 160  # compact row height; two of these + a gutter line up with boot.de
 
 def project_card(t: Theme, name, lines, stack, h=PROJ_H):
     body = (
-        t.text(PAD_T, 44, name, 16.5, t.ink, 600)
-        + "".join(t.text(PAD_T, 78 + i * 23, ln, 15) for i, ln in enumerate(lines))
+        t.text(PAD_T, 40, name, 16.5, t.ink, 600)
+        + "".join(t.text(PAD_T, 74 + i * 23, ln, 15) for i, ln in enumerate(lines))
         + t.text(PAD_T, h - 14, stack, 13, t.accent, 500, mono=True)
     )
     return t.card(CELL_W, h, body)
@@ -326,21 +326,22 @@ def project_card(t: Theme, name, lines, stack, h=PROJ_H):
 
 def now_card(t: Theme, h=PROJ_H):
     body = (
-        t.text(PAD_T, 28, "Now · Dec 2026", 14, t.muted)
-        + t.text(PAD_T, 62, "Learning", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 88, "Kubernetes", 20, t.ink, 600)
-        + t.text(PAD_T, 118, "Building", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 144, "Go services", 20, t.ink, 600)
+        t.text(PAD_T, 40, "Now", 14, t.muted)
+        + t.text(CELL_W - PAD_T, 40, "Dec 2026", 11.5, t.muted, 400, anchor="end", mono=True)
+        + t.text(PAD_T, 72, "Learning", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 96, "Kubernetes", 18, t.ink, 600)
+        + t.text(PAD_T, 124, "Building", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 148, "Go services", 18, t.ink, 600)
     )
     return t.card(CELL_W, h, body)
 
 
 def stack_card(t: Theme):
     items = ["Go", "Python", "Postgres", "Linux", "Docker", "K8s"]
-    body = t.text(PAD_T, 36, "Stack", 14, t.muted)
+    body = t.text(PAD_T, 40, "Stack", 14, t.muted)
     for i, name in enumerate(items):
         col, row = i % 2, i // 2
-        body += t.chip(PAD_T + col * 116, 78 + row * 42, 108, name, h=30, size=13)
+        body += t.chip(PAD_T + col * 116, 82 + row * 42, 108, name, h=30, size=13)
     return t.card(CELL_W, CELL_H, body)
 
 
@@ -353,13 +354,13 @@ def languages_card(t: Theme, w=None, h=CELL_H, stats=None, rows=5):
     bar_x = PAD_T + 92
     bar_w = w - bar_x - 70
     body = (
-        t.text(PAD_T, 36, "Languages", 14, t.muted)
-        + t.text(w - PAD_T, 36, "by repo count" if not wide else "by repo count · public",
+        t.text(PAD_T, 40, "Languages", 14, t.muted)
+        + t.text(w - PAD_T, 40, "by repo count",
                  11.5, t.muted, 400, anchor="end", mono=True)
     )
     if not langs:
         return t.card(w, h, body + t.text(28, 96, "no language data yet", 12, t.muted))
-    step, y0 = (28, 78)
+    step, y0 = (28, 82)
     for i, (name, count) in enumerate(langs):
         y = y0 + i * step
         pct = count / total
@@ -378,19 +379,19 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
     weeks = [x for x in (stats.get("weeks") or []) if x]
     wide = w > 400
     body = (
-        t.text(PAD_T, 36, "Contributions", 14, t.muted)
-        + t.text(w - PAD_T, 36, f"last 12 months · {stats.get('contributions', 0):,}",
+        t.text(PAD_T, 40, "Contributions", 14, t.muted)
+        + t.text(w - PAD_T, 40, "last 12 months",
                  11.5, t.muted, 400, anchor="end", mono=True)
     )
     if not wide:
         cols, cell, gap = 27, 6, 2
         spans = [weeks[-2 * cols:-cols], weeks[-cols:]]
-        y0, foot = 66, 204
+        y0, foot = 70, 204
     else:
         cols = 53
         cell, gap = (12, 4) if w > 800 else (8, 2)
         spans = [weeks[-cols:]]
-        y0, foot = (66, h - 30) if w > 800 else (72, h - 42)
+        y0, foot = (70, h - 30) if w > 800 else (76, h - 42)
     grid_w = cols * (cell + gap) - gap
     x0 = PAD_T + ((w - 2 * PAD_T) - grid_w) / 2
     block_h = 7 * (cell + gap) - gap
@@ -417,9 +418,9 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
 def band(t: Theme, w=None, h=124):
     w = w or W(3)
     body = (
-        t.text(PAD_T, 34, "Working principle", 14, t.muted)
-        + t.text(PAD_T, 70, "Understand the layer below the one you're working on.", 22, t.ink, 500)
-        + t.text(PAD_T, 98, "Backend services · Linux · Dubai", 13.5, t.muted)
+        t.text(PAD_T, 40, "Working principle", 14, t.muted)
+        + t.text(PAD_T, 74, "Understand the layer below the one you're working on.", 22, t.ink, 500)
+        + t.text(PAD_T, 102, "Backend services · Linux · Dubai", 13.5, t.muted)
     )
     return t.card(w, h, body)
 
@@ -448,13 +449,13 @@ def wide_cards(t: Theme):
         "hero": hero(t),
         "bootdev": bootdev_card(t),
         "p1": project_card(t, "gator",
-                           ["Fetch RSS feeds, store", "posts, serve them, and", "keep the store current."], "Go · Postgres"),
+                           ["Fetches RSS feeds, stores", "posts, and serves them", "from Postgres."], "Go · Postgres"),
         "p2": project_card(t, "go-server-docker",
-                           ["A Go service from source", "to a running container:", "build, image, run."], "Go · Docker"),
+                           ["Builds a Go service into", "an image and runs it", "in a container."], "Go · Docker"),
         "p3": project_card(t, "rag-search-engine",
-                           ["Retrieval built by hand:", "chunk, embed, rank, and", "see what libraries hide."], "Python · Postgres"),
+                           ["Chunks, embeds, and ranks", "documents by hand to show", "what libraries hide."], "Python · Postgres"),
         "p4": project_card(t, "kubernetes-deployment-labs",
-                           ["Backends deployed, then", "broken and recovered", "until manifests hold."], "K8s · YAML"),
+                           ["Deploys backends, breaks", "them, and recovers them", "until manifests hold."], "K8s · YAML"),
         "now": now_card(t),
         "stack": stack_card(t),
         "languages": languages_card(t, CELL_W),
@@ -534,11 +535,11 @@ def mobile_hero(t: Theme):
 
 def mobile_band(t: Theme):
     body = (
-        t.text(PAD_T, 46, "Working principle", 14, t.muted)
-        + t.text(PAD_T, 86, "Understand the layer", 20, t.ink, 500)
-        + t.text(PAD_T, 112, "below the one you're", 20, t.ink, 500)
-        + t.text(PAD_T, 138, "working on.", 20, t.ink, 500)
-        + t.text(PAD_T, 176, "Backend services · Linux · Dubai", 12.5, t.muted)
+        t.text(PAD_T, 40, "Working principle", 14, t.muted)
+        + t.text(PAD_T, 80, "Understand the layer", 20, t.ink, 500)
+        + t.text(PAD_T, 106, "below the one you're", 20, t.ink, 500)
+        + t.text(PAD_T, 132, "working on.", 20, t.ink, 500)
+        + t.text(PAD_T, 168, "Backend services · Linux · Dubai", 12.5, t.muted)
     )
     return t.card(CELL_W, CELL_H, body)
 
@@ -564,7 +565,7 @@ readme = f'''<p align="center">
 
 **Full-stack, backend-focused engineer in Dubai building reliable Go and Python services, using AI with notes to engineer.**
 
-<a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
+<a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">Email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
 
 </div>
 
@@ -591,10 +592,10 @@ readme = f'''<p align="center">
 
 ## Selected work
 
-- **[gator](https://github.com/Hamadn/gator)** — RSS aggregator: fetch feeds, store posts, serve them, keep the store current. `Go · Postgres`
-- **[go-server-docker](https://github.com/Hamadn/go-server-docker)** — Go service from source to a running container: build, image, run. `Go · Docker`
-- **[rag-search-engine](https://github.com/Hamadn/rag-search-engine)** — retrieval built by hand: chunk, embed, rank. `Python · Postgres`
-- **[kubernetes-deployment-labs](https://github.com/Hamadn/kubernetes-deployment-labs)** — backend workloads deployed, broken, and recovered until the manifests hold. `K8s · YAML`
+- **[gator](https://github.com/Hamadn/gator)** — Fetches RSS feeds, stores posts, and serves them from Postgres. `Go · Postgres`
+- **[go-server-docker](https://github.com/Hamadn/go-server-docker)** — Builds a Go service into an image and runs it in a container. `Go · Docker`
+- **[rag-search-engine](https://github.com/Hamadn/rag-search-engine)** — Chunks, embeds, and ranks documents by hand to show what libraries hide. `Python · Postgres`
+- **[kubernetes-deployment-labs](https://github.com/Hamadn/kubernetes-deployment-labs)** — Deploys backends, breaks them, and recovers them until the manifests hold. `K8s · YAML`
 
 <br>
 

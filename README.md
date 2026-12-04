@@ -8,7 +8,7 @@
 
 **Full-stack, backend-focused engineer in Dubai building reliable Go and Python services, using AI with notes to engineer.**
 
-<a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
+<a href="mailto:&#110;&#104;&#97;&#109;&#97;&#100;&#57;&#49;&#57;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">Email</a> · <a href="https://linkedin.com/in/hn04">LinkedIn</a> · <a href="https://github.com/Hamadn">GitHub</a>
 
 </div>
 
@@ -35,10 +35,10 @@
 
 ## Selected work
 
-- **[gator](https://github.com/Hamadn/gator)** — RSS aggregator: fetch feeds, store posts, serve them, keep the store current. `Go · Postgres`
-- **[go-server-docker](https://github.com/Hamadn/go-server-docker)** — Go service from source to a running container: build, image, run. `Go · Docker`
-- **[rag-search-engine](https://github.com/Hamadn/rag-search-engine)** — retrieval built by hand: chunk, embed, rank. `Python · Postgres`
-- **[kubernetes-deployment-labs](https://github.com/Hamadn/kubernetes-deployment-labs)** — backend workloads deployed, broken, and recovered until the manifests hold. `K8s · YAML`
+- **[gator](https://github.com/Hamadn/gator)** — Fetches RSS feeds, stores posts, and serves them from Postgres. `Go · Postgres`
+- **[go-server-docker](https://github.com/Hamadn/go-server-docker)** — Builds a Go service into an image and runs it in a container. `Go · Docker`
+- **[rag-search-engine](https://github.com/Hamadn/rag-search-engine)** — Chunks, embeds, and ranks documents by hand to show what libraries hide. `Python · Postgres`
+- **[kubernetes-deployment-labs](https://github.com/Hamadn/kubernetes-deployment-labs)** — Deploys backends, breaks them, and recovers them until the manifests hold. `K8s · YAML`
 
 <br>
 
