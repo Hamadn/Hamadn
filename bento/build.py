@@ -11,7 +11,11 @@ The avatar is embedded as a data URI so each board stays a single file.
 from __future__ import annotations
 
 import base64
+import datetime
 import html
+import json
+import os
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -19,6 +23,12 @@ OUT = Path(__file__).parent
 PAD = 6
 RX = 20
 CELL_W, CELL_H = 288, 232
+GUT = 24  # visible gap between neighbouring card strokes
+
+
+def W(n: int) -> int:
+    """Width of a card spanning n columns, including inner gutters."""
+    return n * CELL_W + (n - 1) * GUT
 
 GITHUB_STACK = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
@@ -129,23 +139,148 @@ def avatar_defs(key, cx, cy, r):
     return f'<clipPath id="av{key}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
 
 
-# --------------------------------------------------------------------- cards
-def hero(t: Theme, w=576, h=464, s=1.0):
-    cx, cy, r = w - 86, 92 * s, 58 * s
+# --------------------------------------------------------------------- stats
+STATS_PATH = OUT / "stats.json"
+STATS_FALLBACK = {
+    "commits": 177, "prs": 81, "issues": 2, "active_days": 47,
+    "as_of": "2026-12",
+}
+
+
+def _token():
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok:
+        return tok
+    try:
+        out = subprocess.run(["gh", "auth", "token"], capture_output=True,
+                             text=True, timeout=10).stdout.strip()
+        return out or None
+    except Exception:
+        return None
+
+
+def _api(path, token, payload=None):
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        data=json.dumps(payload).encode() if payload else None,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "bento-build",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
+def _fetch(login="Hamadn"):
+    """Live numbers: commits + active days from the contribution calendar."""
+    token = _token()
+    if not token:
+        raise RuntimeError("no GitHub token")
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          totalCommitContributions
+          contributionCalendar { weeks { contributionDays { date contributionCount } } }
+        }
+      }
+    }"""
+    data = _api("/graphql", token, {"query": query, "variables": {"login": login}})
+    coll = data["data"]["user"]["contributionsCollection"]
+    days = [d for w in coll["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
+    return {
+        "commits": coll["totalCommitContributions"],
+        "prs": _api(f"/search/issues?q=author:{login}+is:pr&per_page=1", token)["total_count"],
+        "issues": _api(f"/search/issues?q=author:{login}+is:issue&per_page=1", token)["total_count"],
+        "active_days": sum(1 for d in days if d["contributionCount"] > 0),
+        "as_of": datetime.date.today().strftime("%Y-%m"),
+    }
+
+
+def load_stats():
+    cached = {}
+    if STATS_PATH.exists():
+        try:
+            cached = json.loads(STATS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            cached = {}
+    if os.environ.get("BENTO_OFFLINE"):
+        return cached or STATS_FALLBACK
+    try:
+        stats = _fetch()
+    except Exception as exc:  # offline, rate-limited, no token
+        print(f"stats: cached values ({type(exc).__name__}: {exc})")
+        return cached or STATS_FALLBACK
+    STATS_PATH.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    return stats
+
+
+STATS = load_stats()
+
+
+def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
+    w = w or W(2)
+    stats = stats or STATS
+    metrics = [
+        (stats["commits"], "commits", "last 12 mo"),
+        (stats["prs"], "PRs", "all time"),
+        (stats["issues"], "issues", "all time"),
+        (stats["active_days"], "active days", "last 12 mo"),
+    ]
+    col = (w - 56) / len(metrics)
     body = (
-        t.text(28, 118 * s, "Hamad Noor", 44 * s, t.bright, 650)
-        + t.text(28, 148 * s, "Full-stack, backend-focused engineer in Dubai", 12 * s, t.muted, 500, mono=True)
-        + t.text(28, 238 * s, "Building reliable Go and Python", 26 * s, t.ink, 500)
-        + t.text(28, 274 * s, "services, using AI with notes to engineer.", 26 * s, t.ink, 500)
-        + f'<path d="M28 {366 * s} H{w - 28}" stroke="{t.stroke}"/>'
-        + t.text(28, 400 * s, "Open to collaboration", 11.5 * s, t.muted)
+        t.text(28, 32, "GitHub", 11, t.muted)
+        + t.text(w - 28, 32, f"updated {stats['as_of']}", 9, t.muted, 400,
+                 anchor="end", mono=True)
+    )
+    for i, (value, label, sub) in enumerate(metrics):
+        x = 28 + i * col
+        body += t.text(x, 108, f"{value:,}", 34, t.ink, 650)
+        body += t.text(x, 138, label, 10, t.muted, 500, mono=True)
+        body += t.text(x, 158, sub, 8.5, t.muted, 400, mono=True, opacity=0.8)
+        if i:
+            body += (f'<path d="M{x - 14:.1f} 62 V 172" stroke="{t.stroke}" '
+                     f'stroke-opacity="0.22"/>')
+    return t.card(w, h, body)
+
+
+def mobile_stats(t: Theme, stats=None):
+    stats = stats or STATS
+    metrics = [
+        (stats["commits"], "commits"),
+        (stats["prs"], "PRs"),
+        (stats["issues"], "issues"),
+        (stats["active_days"], "active days"),
+    ]
+    body = t.text(24, 32, "GitHub", 11, t.muted)
+    for i, (value, label) in enumerate(metrics):
+        x = 24 + (i % 2) * 128
+        y = 104 + (i // 2) * 68
+        body += t.text(x, y, f"{value:,}", 30, t.ink, 650)
+        body += t.text(x, y + 24, label, 9.5, t.muted, 500, mono=True)
+    body += t.text(24, 214, f"updated {stats['as_of']}", 8.5, t.muted, 400, mono=True)
+    return t.card(CELL_W, CELL_H, body)
+
+
+# --------------------------------------------------------------------- cards
+def hero(t: Theme, w=None, h=CELL_H):
+    w = w or W(4)
+    cx, cy, r = w - 96, 112, 56
+    body = (
+        t.text(28, 90, "Hamad Noor", 42, t.bright, 650)
+        + t.text(28, 118, "Full-stack, backend-focused engineer in Dubai", 12, t.muted, 500, mono=True)
+        + t.text(28, 176, "Building reliable Go and Python services,", 22, t.ink, 500)
+        + t.text(28, 202, "using AI with notes to engineer.", 22, t.ink, 500)
+        + t.text(cx, 196, "Open to collaboration", 10, t.muted, 400, anchor="middle")
         + avatar(t, cx, cy, r)
     )
     svg = t.card(w, h, body)
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
 
 
-def bootdev_card(t: Theme, w=576, h=464):
+def bootdev_card(t: Theme, w=W(2), h=2 * CELL_H + GUT):
     src = OUT / "bootdev.png"
     if not src.exists():
         urllib.request.urlretrieve("https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail", src)
@@ -191,11 +326,12 @@ def stack_card(t: Theme):
     return t.card(CELL_W, CELL_H, body)
 
 
-def band(t: Theme, w=1152, h=116):
+def band(t: Theme, w=None, h=116):
+    w = w or W(4)
     body = (
         t.text(28, 34, "Working principle", 11, t.muted)
         + t.text(28, 68, "Understand the layer below the one you're working on.", 18, t.ink, 500)
-        + t.text(28, 94, "Backend services · Linux · self-hosted.", 11, t.muted)
+        + t.text(28, 94, "Backend services · Linux · Dubai", 11, t.muted)
     )
     return t.card(w, h, body)
 
@@ -233,20 +369,31 @@ def wide_cards(t: Theme):
                            ["Backend workloads deployed,", "broken, and recovered until", "the manifests hold."], "K8s · YAML"),
         "now": now_card(t),
         "stack": stack_card(t),
+        "stats": stats_card(t),
         "band": band(t),
     }
 
 
 def wide(t: Theme):
     cards = wide_cards(t)
+    step, gap = CELL_W + GUT, GUT
+    row2 = CELL_H + gap                 # hero row -> next row
+    boot_h = 2 * CELL_H + gap           # two stacked project cards + gutter
+    row3 = row2 + boot_h + gap
+    row4 = row3 + CELL_H + gap
     pos = {
-        "hero": (0, 0), "bootdev": (2 * CELL_W, 0),
-        "p1": (0, 2 * CELL_H), "p2": (CELL_W, 2 * CELL_H),
-        "p3": (2 * CELL_W, 2 * CELL_H), "p4": (3 * CELL_W, 2 * CELL_H),
-        "now": (CELL_W, 3 * CELL_H), "stack": (2 * CELL_W, 3 * CELL_H), "band": (0, 4 * CELL_H),
+        # full-width hero
+        "hero": (0, 0),
+        # boot.dev tall card beside a 2x2 block of projects
+        "bootdev": (0, row2),
+        "p1": (2 * step, row2), "p2": (3 * step, row2),
+        "p3": (2 * step, row2 + CELL_H + gap), "p4": (3 * step, row2 + CELL_H + gap),
+        # bottom row: now | stack | stats (fills the width, no holes)
+        "now": (0, row3), "stack": (step, row3), "stats": (2 * step, row3),
+        "band": (0, row4),
     }
     bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
-    return compose(t, cards, pos, 4 * CELL_W + 48, bottom + 24)
+    return compose(t, cards, pos, W(4) + 48, bottom + 24)
 
 
 def narrow(t: Theme):
@@ -255,17 +402,19 @@ def narrow(t: Theme):
         "bootdev": bootdev_card(t, CELL_W, 232),
         "p1": wide_cards(t)["p1"], "p2": wide_cards(t)["p2"],
         "p3": wide_cards(t)["p3"], "p4": wide_cards(t)["p4"],
+        "now": now_card(t),
         "stack": stack_card(t),
+        "stats": mobile_stats(t),
         "band": mobile_band(t),
     }
-    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "stack", "band"]
+    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack", "stats", "band"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
         h = int(svg.split('height="', 1)[1].split('"', 1)[0])
         pos[name] = (0, y)
-        y += h
-    return compose(t, cards, pos, CELL_W + 48, y + 48)
+        y += h + GUT
+    return compose(t, cards, pos, CELL_W + 48, y - GUT + 48)
 
 
 def mobile_hero(t: Theme):
@@ -289,8 +438,7 @@ def mobile_band(t: Theme):
         + t.text(24, 84, "Understand the layer", 18, t.ink, 500)
         + t.text(24, 108, "below the one you're", 18, t.ink, 500)
         + t.text(24, 132, "working on.", 18, t.ink, 500)
-        + t.text(24, 172, "Backend services · Linux", 10.5, t.muted)
-        + t.text(24, 188, "self-hosted · Dubai", 10.5, t.muted)
+        + t.text(24, 172, "Backend services · Linux · Dubai", 10.5, t.muted)
     )
     return t.card(CELL_W, CELL_H, body)
 
@@ -393,17 +541,6 @@ readme = f'''<p align="center">
 
 </details>
 
-<br>
-
-## GitHub stats
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/stats-dark.svg"><img src="profile/stats.svg" alt="GitHub stats" width="49%"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/top-langs-dark.svg"><img src="profile/top-langs.svg" alt="Top languages" width="49%"></picture>
-</p>
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/streak-dark.svg"><img src="profile/streak.svg" alt="GitHub streak" width="60%"></picture>
-</p>
 '''
 README_PATH = (OUT.parent / "README.md") if OUT.name == "bento" else (OUT / "README.bento.md")
 README_PATH.write_text(readme, encoding="utf-8")
