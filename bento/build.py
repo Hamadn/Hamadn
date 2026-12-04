@@ -11,6 +11,7 @@ The avatar is embedded as a data URI so each board stays a single file.
 from __future__ import annotations
 
 import base64
+import collections
 import datetime
 import html
 import json
@@ -143,6 +144,9 @@ def avatar_defs(key, cx, cy, r):
 STATS_PATH = OUT / "stats.json"
 STATS_FALLBACK = {
     "commits": 177, "prs": 81, "issues": 2, "active_days": 47,
+    "contributions": 207, "weeks": [],
+    "languages": [["Python", 13], ["JavaScript", 4], ["Shell", 3], ["Go", 3], ["Lua", 1]],
+    "language_total": 27,
     "as_of": "2026-12",
 }
 
@@ -174,7 +178,7 @@ def _api(path, token, payload=None):
 
 
 def _fetch(login="Hamadn"):
-    """Live numbers: commits + active days from the contribution calendar."""
+    """Live numbers: commits, calendar, PRs/issues and language spread."""
     token = _token()
     if not token:
         raise RuntimeError("no GitHub token")
@@ -183,18 +187,33 @@ def _fetch(login="Hamadn"):
       user(login: $login) {
         contributionsCollection {
           totalCommitContributions
-          contributionCalendar { weeks { contributionDays { date contributionCount } } }
+          contributionCalendar {
+            totalContributions
+            weeks { contributionDays { contributionCount } }
+          }
         }
       }
     }"""
     data = _api("/graphql", token, {"query": query, "variables": {"login": login}})
     coll = data["data"]["user"]["contributionsCollection"]
-    days = [d for w in coll["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
+    cal = coll["contributionCalendar"]
+    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
+
+    repos = _api(f"/users/{login}/repos?per_page=100&type=owner&sort=pushed", token)
+    lang_counts = collections.Counter(
+        r["language"] for r in repos
+        if not r["fork"] and r.get("language") and r["size"] > 0
+    )
+
     return {
         "commits": coll["totalCommitContributions"],
         "prs": _api(f"/search/issues?q=author:{login}+is:pr&per_page=1", token)["total_count"],
         "issues": _api(f"/search/issues?q=author:{login}+is:issue&per_page=1", token)["total_count"],
         "active_days": sum(1 for d in days if d["contributionCount"] > 0),
+        "contributions": cal["totalContributions"],
+        "weeks": [[d["contributionCount"] for d in w["contributionDays"]] for w in cal["weeks"]],
+        "languages": [list(x) for x in lang_counts.most_common(5)],
+        "language_total": sum(lang_counts.values()),
         "as_of": datetime.date.today().strftime("%Y-%m"),
     }
 
@@ -326,6 +345,67 @@ def stack_card(t: Theme):
     return t.card(CELL_W, CELL_H, body)
 
 
+def languages_card(t: Theme, w=None, h=CELL_H, stats=None, rows=5):
+    w = w or W(2)
+    stats = stats or STATS
+    langs = (stats.get("languages") or [])[:rows]
+    total = max(stats.get("language_total") or 0, 1)
+    wide = w > 400
+    bar_x = 28 + (118 if wide else 96)
+    bar_w = w - bar_x - 64
+    body = (
+        t.text(28, 32, "Languages", 11, t.muted)
+        + t.text(w - 28, 32, "by repo count · public repos" if wide else "by repo count",
+                 9, t.muted, 400, anchor="end", mono=True)
+    )
+    if not langs:
+        return t.card(w, h, body + t.text(28, 96, "no language data yet", 12, t.muted))
+    step, y0 = (32, 74) if wide else (30, 68)
+    for i, (name, count) in enumerate(langs):
+        y = y0 + i * step
+        pct = count / total
+        body += t.text(28, y, name, 13.5 if wide else 12.5, t.ink, 500)
+        body += (f'<path d="M{bar_x} {y - 4} H{bar_x + bar_w}" stroke="{t.stroke}" '
+                 f'stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"/>')
+        body += (f'<path d="M{bar_x} {y - 4} H{bar_x + bar_w * pct:.1f}" stroke="{t.accent}" '
+                 f'stroke-opacity="0.8" stroke-width="7" stroke-linecap="round"/>')
+        body += t.text(w - 28, y, f"{pct * 100:.0f}%", 10, t.muted, 500, anchor="end", mono=True)
+    return t.card(w, h, body)
+
+
+def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
+    w = w or W(2)
+    stats = stats or STATS
+    weeks = [x for x in (stats.get("weeks") or []) if x]
+    wide = w > 400
+    cell, gap = (8, 2) if wide else (6, 2)
+    x0, y0 = 32, (72 if wide else 66)
+    body = (
+        t.text(28, 32, "Contributions", 11, t.muted)
+        + t.text(w - 28, 32, f"last 12 months · {stats.get('contributions', 0):,}",
+                 9, t.muted, 400, anchor="end", mono=True)
+    )
+    cols = 53 if wide else 27
+    spans = [weeks[-cols:]] if wide else [weeks[-2 * cols:-cols], weeks[-cols:]]
+    block_h = 7 * (cell + gap) - gap
+    for bi, block in enumerate(spans):
+        by = y0 + bi * (block_h + 12)
+        for ci, week in enumerate(block):
+            for di, count in enumerate(week):
+                x, y = x0 + ci * (cell + gap), by + di * (cell + gap)
+                if not count:
+                    body += (f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="1.5" '
+                             f'fill="none" stroke="{t.stroke}" stroke-opacity="0.18"/>')
+                else:
+                    op = 0.32 if count < 3 else (0.58 if count < 6 else 0.88)
+                    body += (f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="1.5" '
+                             f'fill="{t.accent}" fill-opacity="{op}"/>')
+    body += t.text(28, h - (42 if wide else 24),
+                   f"{stats.get('active_days', 0)} active days · {stats.get('commits', 0)} commits",
+                   10, t.muted, 400, mono=True)
+    return t.card(w, h, body)
+
+
 def band(t: Theme, w=None, h=116):
     w = w or W(4)
     body = (
@@ -370,6 +450,8 @@ def wide_cards(t: Theme):
         "now": now_card(t),
         "stack": stack_card(t),
         "stats": stats_card(t),
+        "languages": languages_card(t),
+        "contrib": contrib_card(t),
         "band": band(t),
     }
 
@@ -381,6 +463,7 @@ def wide(t: Theme):
     boot_h = 2 * CELL_H + gap           # two stacked project cards + gutter
     row3 = row2 + boot_h + gap
     row4 = row3 + CELL_H + gap
+    row5 = row4 + CELL_H + gap
     pos = {
         # full-width hero
         "hero": (0, 0),
@@ -390,7 +473,8 @@ def wide(t: Theme):
         "p3": (2 * step, row2 + CELL_H + gap), "p4": (3 * step, row2 + CELL_H + gap),
         # bottom row: now | stack | stats (fills the width, no holes)
         "now": (0, row3), "stack": (step, row3), "stats": (2 * step, row3),
-        "band": (0, row4),
+        "languages": (0, row4), "contrib": (2 * step, row4),
+        "band": (0, row5),
     }
     bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
     return compose(t, cards, pos, W(4) + 48, bottom + 24)
@@ -405,9 +489,12 @@ def narrow(t: Theme):
         "now": now_card(t),
         "stack": stack_card(t),
         "stats": mobile_stats(t),
+        "languages": languages_card(t, CELL_W),
+        "contrib": contrib_card(t, CELL_W),
         "band": mobile_band(t),
     }
-    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack", "stats", "band"]
+    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack", "stats",
+             "languages", "contrib", "band"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
