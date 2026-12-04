@@ -286,7 +286,7 @@ def hero(t: Theme, w=None, h=CELL_H):
         + t.text(PAD_T, 126, "Full-stack, backend-focused engineer in Dubai", 14, t.muted, 500, mono=True)
         + t.text(PAD_T, 172, "Building reliable Go and Python services,", 26, t.ink, 500)
         + t.text(PAD_T, 202, "using AI with notes to engineer.", 26, t.ink, 500)
-        + t.text(cx, 202, "Open to collaboration", 12, t.muted, 400, anchor="middle")
+        + t.text(cx, 212, "Open to collaboration", 12, t.muted, 400, anchor="middle")
         + avatar(t, cx, cy, r)
     )
     svg = t.card(w, h, body)
