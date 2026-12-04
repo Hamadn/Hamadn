@@ -239,51 +239,6 @@ def load_stats():
 STATS = load_stats()
 
 
-def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
-    w = w or W(2)
-    stats = stats or STATS
-    metrics = [
-        (stats["commits"], "commits", "last 12 mo"),
-        (stats["prs"], "PRs", "all time"),
-        (stats["issues"], "issues", "all time"),
-        (stats["active_days"], "active days", "last 12 mo"),
-    ]
-    col = (w - 56) / len(metrics)
-    body = (
-        t.text(28, 32, "GitHub", 11, t.muted)
-        + t.text(w - 28, 32, f"updated {stats['as_of']}", 9, t.muted, 400,
-                 anchor="end", mono=True)
-    )
-    for i, (value, label, sub) in enumerate(metrics):
-        x = 28 + i * col
-        body += t.text(x, 108, f"{value:,}", 34, t.ink, 650)
-        body += t.text(x, 138, label, 10, t.muted, 500, mono=True)
-        body += t.text(x, 158, sub, 8.5, t.muted, 400, mono=True, opacity=0.8)
-        if i:
-            body += (f'<path d="M{x - 14:.1f} 62 V 172" stroke="{t.stroke}" '
-                     f'stroke-opacity="0.22"/>')
-    return t.card(w, h, body)
-
-
-def mobile_stats(t: Theme, stats=None):
-    stats = stats or STATS
-    metrics = [
-        (stats["commits"], "commits"),
-        (stats["prs"], "PRs"),
-        (stats["issues"], "issues"),
-        (stats["active_days"], "active days"),
-    ]
-    body = t.text(24, 32, "GitHub", 11, t.muted)
-    for i, (value, label) in enumerate(metrics):
-        x = 24 + (i % 2) * 128
-        y = 104 + (i // 2) * 68
-        body += t.text(x, y, f"{value:,}", 30, t.ink, 650)
-        body += t.text(x, y + 24, label, 9.5, t.muted, 500, mono=True)
-    body += t.text(24, 214, f"updated {stats['as_of']}", 8.5, t.muted, 400, mono=True)
-    return t.card(CELL_W, CELL_H, body)
-
-
-# --------------------------------------------------------------------- cards
 def hero(t: Theme, w=None, h=CELL_H):
     w = w or W(4)
     cx, cy, r = w - 96, 112, 56
@@ -378,15 +333,21 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
     stats = stats or STATS
     weeks = [x for x in (stats.get("weeks") or []) if x]
     wide = w > 400
-    cell, gap = (8, 2) if wide else (6, 2)
-    x0, y0 = 32, (72 if wide else 66)
     body = (
         t.text(28, 32, "Contributions", 11, t.muted)
         + t.text(w - 28, 32, f"last 12 months · {stats.get('contributions', 0):,}",
                  9, t.muted, 400, anchor="end", mono=True)
     )
-    cols = 53 if wide else 27
-    spans = [weeks[-cols:]] if wide else [weeks[-2 * cols:-cols], weeks[-cols:]]
+    if not wide:
+        cols, cell, gap = 27, 6, 2
+        spans = [weeks[-2 * cols:-cols], weeks[-cols:]]
+        x0, y0, foot = 32, 66, h - 24
+    else:
+        cols = 53
+        cell, gap = (15, 4) if w > 800 else (8, 2)
+        spans = [weeks[-cols:]]
+        x0 = (w - (cols * (cell + gap) - gap)) / 2
+        y0, foot = (60, h - 20) if w > 800 else (72, h - 42)
     block_h = 7 * (cell + gap) - gap
     for bi, block in enumerate(spans):
         by = y0 + bi * (block_h + 12)
@@ -394,13 +355,13 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
             for di, count in enumerate(week):
                 x, y = x0 + ci * (cell + gap), by + di * (cell + gap)
                 if not count:
-                    body += (f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="1.5" '
+                    body += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="1.5" '
                              f'fill="none" stroke="{t.stroke}" stroke-opacity="0.18"/>')
                 else:
                     op = 0.32 if count < 3 else (0.58 if count < 6 else 0.88)
-                    body += (f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="1.5" '
+                    body += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="1.5" '
                              f'fill="{t.accent}" fill-opacity="{op}"/>')
-    body += t.text(28, h - (42 if wide else 24),
+    body += t.text(28, foot,
                    f"{stats.get('active_days', 0)} active days · {stats.get('commits', 0)} commits",
                    10, t.muted, 400, mono=True)
     return t.card(w, h, body)
@@ -449,9 +410,8 @@ def wide_cards(t: Theme):
                            ["Backend workloads deployed,", "broken, and recovered until", "the manifests hold."], "K8s · YAML"),
         "now": now_card(t),
         "stack": stack_card(t),
-        "stats": stats_card(t),
         "languages": languages_card(t),
-        "contrib": contrib_card(t),
+        "contrib": contrib_card(t, W(4)),
         "band": band(t),
     }
 
@@ -472,8 +432,8 @@ def wide(t: Theme):
         "p1": (2 * step, row2), "p2": (3 * step, row2),
         "p3": (2 * step, row2 + CELL_H + gap), "p4": (3 * step, row2 + CELL_H + gap),
         # bottom row: now | stack | stats (fills the width, no holes)
-        "now": (0, row3), "stack": (step, row3), "stats": (2 * step, row3),
-        "languages": (0, row4), "contrib": (2 * step, row4),
+        "now": (0, row3), "stack": (step, row3), "languages": (2 * step, row3),
+        "contrib": (0, row4),
         "band": (0, row5),
     }
     bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
@@ -488,12 +448,11 @@ def narrow(t: Theme):
         "p3": wide_cards(t)["p3"], "p4": wide_cards(t)["p4"],
         "now": now_card(t),
         "stack": stack_card(t),
-        "stats": mobile_stats(t),
         "languages": languages_card(t, CELL_W),
         "contrib": contrib_card(t, CELL_W),
         "band": mobile_band(t),
     }
-    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack", "stats",
+    order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack",
              "languages", "contrib", "band"]
     pos, y = {}, 0
     for name in order:
@@ -628,6 +587,17 @@ readme = f'''<p align="center">
 
 </details>
 
+<br>
+
+## GitHub stats
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/stats-dark.svg"><img src="profile/stats.svg" alt="GitHub stats" width="49%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/top-langs-dark.svg"><img src="profile/top-langs.svg" alt="Top languages" width="49%"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/streak-dark.svg"><img src="profile/streak.svg" alt="GitHub streak" width="60%"></picture>
+</p>
 '''
 README_PATH = (OUT.parent / "README.md") if OUT.name == "bento" else (OUT / "README.bento.md")
 README_PATH.write_text(readme, encoding="utf-8")

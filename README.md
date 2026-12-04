@@ -85,3 +85,14 @@
 
 </details>
 
+<br>
+
+## GitHub stats
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/stats-dark.svg"><img src="profile/stats.svg" alt="GitHub stats" width="49%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/top-langs-dark.svg"><img src="profile/top-langs.svg" alt="Top languages" width="49%"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/streak-dark.svg"><img src="profile/streak.svg" alt="GitHub streak" width="60%"></picture>
+</p>
