@@ -329,21 +329,21 @@ BOOT_R = 30  # corner radius for the boot.dev image clip (rounder than the card 
 
 def project_card(t: Theme, name, lines, stack, h=PROJ_H):
     body = (
-        t.text(PAD_T, 32.5, name, 16.5, t.ink, 600)
-        + "".join(t.text(PAD_T, 66.5 + i * 23, ln, 15) for i, ln in enumerate(lines))
-        + t.text(PAD_T, h - 17, stack, 13, t.accent, 500, mono=True)
+        t.text(PAD_T, 29.5, name, 16.5, t.ink, 600)
+        + "".join(t.text(PAD_T, 63.5 + i * 23, ln, 15) for i, ln in enumerate(lines))
+        + t.text(PAD_T, h - 20, stack, 13, t.accent, 500, mono=True)
     )
     return t.card(CELL_W, h, body)
 
 
 def now_card(t: Theme, h=PROJ_H):
     body = (
-        t.text(PAD_T, 30.5, "Now", 14, t.muted)
-        + t.text(CELL_W - PAD_T, 30.5, "Dec 2026", 11.5, t.muted, 400, anchor="end", mono=True)
-        + t.text(PAD_T, 62.5, "Learning", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 86.5, "Kubernetes", 18, t.ink, 600)
-        + t.text(PAD_T, 114.5, "Building", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 138.5, "Go services", 18, t.ink, 600)
+        t.text(PAD_T, 28.5, "Now", 14, t.muted)
+        + t.text(CELL_W - PAD_T, 28.5, "Dec 2026", 11.5, t.muted, 400, anchor="end", mono=True)
+        + t.text(PAD_T, 60.5, "Learning", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 84.5, "Kubernetes", 18, t.ink, 600)
+        + t.text(PAD_T, 112.5, "Building", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 136.5, "Go services", 18, t.ink, 600)
     )
     return t.card(CELL_W, h, body)
 
