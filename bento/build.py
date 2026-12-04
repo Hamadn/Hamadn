@@ -311,14 +311,20 @@ def bootdev_card(t: Theme, w=W(2)):
         f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{inner_w}" height="{inner_h}" preserveAspectRatio="xMidYMid meet"/>'
     )
     svg = t.card(w, h, body)
-    # Clip the image to the card's rounded-corner path so square image
-    # corners can never poke out of the wobbly hand-drawn corners.
+    # Clip the image to a rounded-rect path so square image corners can
+    # never poke out of the wobbly hand-drawn corners, with a slightly
+    # rounder corner than the card sketch itself.
     clip_id = re.search(r'clipPath id="([^"]+)"', svg).group(1)
     svg = svg.replace('<image href=', f'<image clip-path="url(#{clip_id})" href=')
+    svg = re.sub(
+        rf'<clipPath id="{re.escape(clip_id)}">.*?</clipPath>',
+        f'<clipPath id="{clip_id}"><rect x="{PAD}" y="{PAD}" width="{w - 2 * PAD}" height="{h - 2 * PAD}" rx="{BOOT_R}"/></clipPath>',
+        svg, flags=re.S)
     return svg
 
 
 PROJ_H = 160  # compact row height; two of these + a gutter line up with boot.dev
+BOOT_R = 30  # corner radius for the boot.dev image clip (rounder than the card sketch)
 
 
 def project_card(t: Theme, name, lines, stack, h=PROJ_H):
