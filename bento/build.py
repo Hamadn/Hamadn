@@ -293,41 +293,46 @@ def hero(t: Theme, w=None, h=CELL_H):
     return svg.replace("</defs>", avatar_defs(t.key, cx, cy, r) + "</defs>")
 
 
-def bootdev_card(t: Theme, w=W(2), h=2 * CELL_H + GUT):
+def bootdev_card(t: Theme, w=W(2)):
     src = OUT / "bootdev.png"
     if not src.exists():
         urllib.request.urlretrieve("https://api.boot.dev/v1/users/public/d4d672a7-77ca-4d3c-ad0b-ab4c6555f343/thumbnail", src)
     b64 = base64.b64encode(src.read_bytes()).decode()
     iw, ih = 640, 360
-    pad = PAD + 8  # framed + padded inside the sketch card
-    scale = min((w - 2 * pad) / iw, (h - 2 * pad) / ih)
-    iw2, ih2 = iw * scale, ih * scale
-    x = pad + (w - 2 * pad - iw2) / 2
-    y = pad + (h - 2 * pad - ih2) / 2
+    # Size the box to the image, not the image to the box: a 16:9 card with a
+    # thin frame, so the picture fills it completely with no bands and no crop.
+    inset = PAD + 2
+    inner_w = w - 2 * inset
+    inner_h = inner_w * ih / iw
+    h = round(inner_h + 2 * inset)
+    x, y = inset, (h - inner_h) / 2
     body = (
-        f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{iw2}" height="{ih2}" preserveAspectRatio="xMidYMid meet"/>'
+        f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{inner_w}" height="{inner_h}" preserveAspectRatio="xMidYMid meet"/>'
     )
     return t.card(w, h, body)
 
 
-def project_card(t: Theme, name, lines, stack):
-    body = (
-        t.text(PAD_T, 60, name, 16.5, t.ink, 600)
-        + "".join(t.text(PAD_T, 100 + i * 24, ln, 15, t.muted) for i, ln in enumerate(lines))
-        + t.text(PAD_T, 200, stack, 13, t.accent, 500, mono=True)
-    )
-    return t.card(CELL_W, CELL_H, body)
+PROJ_H = 160  # compact row height; two of these + a gutter line up with boot.dev
 
 
-def now_card(t: Theme):
+def project_card(t: Theme, name, lines, stack, h=PROJ_H):
     body = (
-        t.text(PAD_T, 36, "Now · Dec 2026", 14, t.muted)
-        + t.text(PAD_T, 92, "Learning", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 124, "Kubernetes", 24, t.ink, 600)
-        + t.text(PAD_T, 162, "Building", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 198, "Go services", 24, t.ink, 600)
+        t.text(PAD_T, 44, name, 16.5, t.ink, 600)
+        + "".join(t.text(PAD_T, 78 + i * 23, ln, 15) for i, ln in enumerate(lines))
+        + t.text(PAD_T, h - 14, stack, 13, t.accent, 500, mono=True)
     )
-    return t.card(CELL_W, CELL_H, body)
+    return t.card(CELL_W, h, body)
+
+
+def now_card(t: Theme, h=PROJ_H):
+    body = (
+        t.text(PAD_T, 28, "Now · Dec 2026", 14, t.muted)
+        + t.text(PAD_T, 62, "Learning", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 88, "Kubernetes", 20, t.ink, 600)
+        + t.text(PAD_T, 118, "Building", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 144, "Go services", 20, t.ink, 600)
+    )
+    return t.card(CELL_W, h, body)
 
 
 def stack_card(t: Theme):
@@ -462,32 +467,35 @@ def wide_cards(t: Theme):
 def wide(t: Theme):
     cards = wide_cards(t)
     step, gap = CELL_W + GUT, GUT
-    row2 = CELL_H + gap                 # hero row -> next row
-    boot_h = 2 * CELL_H + gap           # two stacked project cards + gutter
-    row3 = row2 + boot_h + gap
-    row4 = row3 + CELL_H + gap
-    row5 = row4 + CELL_H + gap
-    row6 = row5 + CELL_H + gap
+
+    def hh(n):
+        return int(cards[n].split('height="', 1)[1].split('"', 1)[0])
+
+    row2 = hh("hero") + gap
+    row3 = row2 + hh("bootdev") + gap
+    row4 = row3 + hh("p3") + gap
+    row5 = row4 + hh("stack") + gap
+    row6 = row5 + hh("contrib") + gap
     pos = {
         # full-width hero
         "hero": (0, 0),
-        # boot.dev tall card beside two stacked projects
+        # boot.dev (16:9) beside two stacked compact projects
         "bootdev": (0, row2),
-        "p1": (2 * step, row2), "p2": (2 * step, row2 + CELL_H + gap),
+        "p1": (2 * step, row2), "p2": (2 * step, row2 + hh("p1") + gap),
         # projects continue under boot.dev, then the small cards
         "p3": (0, row3), "p4": (step, row3), "now": (2 * step, row3),
         "stack": (0, row4), "stats": (step, row4), "languages": (2 * step, row4),
         "contrib": (0, row5),
         "band": (0, row6),
     }
-    bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
+    bottom = max(y + hh(n) for n, (x, y) in pos.items())
     return compose(t, cards, pos, W(3) + 48, bottom + 48)
 
 
 def narrow(t: Theme):
     cards = {
         "hero": mobile_hero(t),
-        "bootdev": bootdev_card(t, CELL_W, 232),
+        "bootdev": bootdev_card(t, CELL_W),
         "p1": wide_cards(t)["p1"], "p2": wide_cards(t)["p2"],
         "p3": wide_cards(t)["p3"], "p4": wide_cards(t)["p4"],
         "now": now_card(t),
