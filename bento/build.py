@@ -338,12 +338,12 @@ def project_card(t: Theme, name, lines, stack, h=PROJ_H):
 
 def now_card(t: Theme, h=PROJ_H):
     body = (
-        t.text(PAD_T, 40, "Now", 14, t.muted)
-        + t.text(CELL_W - PAD_T, 40, "Dec 2026", 11.5, t.muted, 400, anchor="end", mono=True)
-        + t.text(PAD_T, 72, "Learning", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 96, "Kubernetes", 18, t.ink, 600)
-        + t.text(PAD_T, 124, "Building", 11.5, t.muted, 400, mono=True)
-        + t.text(PAD_T, 148, "Go services", 18, t.ink, 600)
+        t.text(PAD_T, 35, "Now", 14, t.muted)
+        + t.text(CELL_W - PAD_T, 35, "Dec 2026", 11.5, t.muted, 400, anchor="end", mono=True)
+        + t.text(PAD_T, 67, "Learning", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 91, "Kubernetes", 18, t.ink, 600)
+        + t.text(PAD_T, 119, "Building", 11.5, t.muted, 400, mono=True)
+        + t.text(PAD_T, 143, "Go services", 18, t.ink, 600)
     )
     return t.card(CELL_W, h, body)
 
