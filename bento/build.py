@@ -323,9 +323,9 @@ PROJ_H = 160  # compact row height; two of these + a gutter line up with boot.de
 
 def project_card(t: Theme, name, lines, stack, h=PROJ_H):
     body = (
-        t.text(PAD_T, 40, name, 16.5, t.ink, 600)
-        + "".join(t.text(PAD_T, 74 + i * 23, ln, 15) for i, ln in enumerate(lines))
-        + t.text(PAD_T, h - 14, stack, 13, t.accent, 500, mono=True)
+        t.text(PAD_T, 37, name, 16.5, t.ink, 600)
+        + "".join(t.text(PAD_T, 71 + i * 23, ln, 15) for i, ln in enumerate(lines))
+        + t.text(PAD_T, h - 17, stack, 13, t.accent, 500, mono=True)
     )
     return t.card(CELL_W, h, body)
 
