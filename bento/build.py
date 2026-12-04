@@ -70,7 +70,7 @@ DARK = dict(
 )
 LIGHT = dict(
     stroke="#000000",
-    ink="#000000", bright="#0f172a", muted="#5c6784",
+    ink="#000000", bright="#0f172a", muted="#46536e",
     accent="#2456c9", good="#2f7d1c",
 )
 
