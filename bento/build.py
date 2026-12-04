@@ -280,13 +280,13 @@ def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
 
 def hero(t: Theme, w=None, h=CELL_H):
     w = w or W(3)
-    cx, cy, r = w - 105, 116, 60
+    cx, cy, r = w - 105, 100, 60
     body = (
-        t.text(PAD_T, 94, "Hamad Noor", 46, t.bright, 650)
-        + t.text(PAD_T, 126, "Full-stack, backend-focused engineer in Dubai", 14, t.muted, 500, mono=True)
-        + t.text(PAD_T, 172, "Building reliable Go and Python services,", 26, t.ink, 500)
-        + t.text(PAD_T, 202, "using AI with notes to engineer.", 26, t.ink, 500)
-        + t.text(cx, 212, "Open to collaboration", 12, t.muted, 400, anchor="middle")
+        t.text(PAD_T, 78, "Hamad Noor", 46, t.bright, 650)
+        + t.text(PAD_T, 110, "Full-stack, backend-focused engineer in Dubai", 14, t.muted, 500, mono=True)
+        + t.text(PAD_T, 156, "Building reliable Go and Python services,", 26, t.ink, 500)
+        + t.text(PAD_T, 186, "using AI with notes to engineer.", 26, t.ink, 500)
+        + t.text(cx, 196, "Open to collaboration", 12, t.muted, 400, anchor="middle")
         + avatar(t, cx, cy, r)
     )
     svg = t.card(w, h, body)
