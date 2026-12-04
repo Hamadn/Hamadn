@@ -267,26 +267,25 @@ def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
         (stats.get("contributed", 0), "contributed"),
         (stats.get("active_days", 0), "active days"),
     ]
-    body = t.text(28, 32, "GitHub", 11, t.muted)
-    cols = 2 if w < 270 else 3
-    colw = (w - 56) / cols
+    body = t.text(28, 36, "GitHub", 14, t.muted)
+    colw = (w - 56) / 2
     for i, (value, label) in enumerate(items):
-        x = 28 + (i % cols) * colw
-        y = 86 + (i // cols) * 58 if cols == 2 else 82 + (i // cols) * 64
-        body += t.text(x, y, f"{value:,}", 24, t.ink, 650)
-        body += t.text(x, y + 20, label, 9, t.muted, 500, mono=True)
+        x = 28 + (i % 2) * colw
+        y = 92 + (i // 2) * 54
+        body += t.text(x, y, f"{value:,}", 30, t.ink, 650)
+        body += t.text(x, y + 20, label, 11.5, t.muted, 500, mono=True)
     return t.card(w, h, body)
 
 
 def hero(t: Theme, w=None, h=CELL_H):
-    w = w or W(4)
-    cx, cy, r = w - 96, 112, 56
+    w = w or W(3)
+    cx, cy, r = w - 105, 116, 60
     body = (
-        t.text(28, 90, "Hamad Noor", 42, t.bright, 650)
-        + t.text(28, 118, "Full-stack, backend-focused engineer in Dubai", 12, t.muted, 500, mono=True)
-        + t.text(28, 176, "Building reliable Go and Python services,", 22, t.ink, 500)
-        + t.text(28, 202, "using AI with notes to engineer.", 22, t.ink, 500)
-        + t.text(cx, 196, "Open to collaboration", 10, t.muted, 400, anchor="middle")
+        t.text(28, 94, "Hamad Noor", 46, t.bright, 650)
+        + t.text(28, 126, "Full-stack, backend-focused engineer in Dubai", 14, t.muted, 500, mono=True)
+        + t.text(28, 182, "Building reliable Go and Python services,", 26, t.ink, 500)
+        + t.text(28, 214, "using AI with notes to engineer.", 26, t.ink, 500)
+        + t.text(cx, 210, "Open to collaboration", 12, t.muted, 400, anchor="middle")
         + avatar(t, cx, cy, r)
     )
     svg = t.card(w, h, body)
@@ -312,30 +311,30 @@ def bootdev_card(t: Theme, w=W(2), h=2 * CELL_H + GUT):
 
 def project_card(t: Theme, name, lines, stack):
     body = (
-        t.text(28, 62, name, 16.5, t.ink, 600)
-        + "".join(t.text(28, 100 + i * 20, ln, 12.2, t.muted) for i, ln in enumerate(lines))
-        + t.text(28, 200, stack, 10, t.accent, 500, mono=True)
+        t.text(28, 60, name, 17, t.ink, 600)
+        + "".join(t.text(28, 100 + i * 24, ln, 15, t.muted) for i, ln in enumerate(lines))
+        + t.text(28, 202, stack, 13, t.accent, 500, mono=True)
     )
     return t.card(CELL_W, CELL_H, body)
 
 
 def now_card(t: Theme):
     body = (
-        t.text(28, 32, "Now · Dec 2026", 11, t.muted)
-        + t.text(28, 82, "Learning", 10, t.muted, 400, mono=True)
-        + t.text(28, 110, "Kubernetes", 18, t.ink, 600)
-        + t.text(28, 146, "Building", 10, t.muted, 400, mono=True)
-        + t.text(28, 174, "Go services", 18, t.ink, 600)
+        t.text(28, 36, "Now · Dec 2026", 14, t.muted)
+        + t.text(28, 92, "Learning", 11.5, t.muted, 400, mono=True)
+        + t.text(28, 126, "Kubernetes", 24, t.ink, 600)
+        + t.text(28, 164, "Building", 11.5, t.muted, 400, mono=True)
+        + t.text(28, 200, "Go services", 24, t.ink, 600)
     )
     return t.card(CELL_W, CELL_H, body)
 
 
 def stack_card(t: Theme):
     items = ["Go", "Python", "Postgres", "Linux", "Docker", "K8s"]
-    body = t.text(28, 32, "Stack", 11, t.muted)
+    body = t.text(28, 36, "Stack", 14, t.muted)
     for i, name in enumerate(items):
         col, row = i % 2, i // 2
-        body += t.chip(22 + col * 122, 72 + row * 37, 112, name)
+        body += t.chip(22 + col * 124, 76 + row * 44, 116, name, h=30, size=13)
     return t.card(CELL_W, CELL_H, body)
 
 
@@ -348,22 +347,22 @@ def languages_card(t: Theme, w=None, h=CELL_H, stats=None, rows=5):
     bar_x = 28 + (118 if wide else 96)
     bar_w = w - bar_x - 64
     body = (
-        t.text(28, 32, "Languages", 11, t.muted)
-        + t.text(w - 28, 32, "by repo count · public repos" if wide else "by repo count",
-                 9, t.muted, 400, anchor="end", mono=True)
+        t.text(28, 36, "Languages", 14, t.muted)
+        + t.text(w - 28, 36, "by repo count" if not wide else "by repo count · public",
+                 11.5, t.muted, 400, anchor="end", mono=True)
     )
     if not langs:
         return t.card(w, h, body + t.text(28, 96, "no language data yet", 12, t.muted))
-    step, y0 = (32, 74) if wide else (30, 68)
+    step, y0 = (34, 80)
     for i, (name, count) in enumerate(langs):
         y = y0 + i * step
         pct = count / total
-        body += t.text(28, y, name, 13.5 if wide else 12.5, t.ink, 500)
+        body += t.text(28, y, name, 15.5, t.ink, 500)
         body += (f'<path d="M{bar_x} {y - 4} H{bar_x + bar_w}" stroke="{t.stroke}" '
                  f'stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"/>')
         body += (f'<path d="M{bar_x} {y - 4} H{bar_x + bar_w * pct:.1f}" stroke="{t.accent}" '
                  f'stroke-opacity="0.8" stroke-width="7" stroke-linecap="round"/>')
-        body += t.text(w - 28, y, f"{pct * 100:.0f}%", 10, t.muted, 500, anchor="end", mono=True)
+        body += t.text(w - 28, y, f"{pct * 100:.0f}%", 12.5, t.muted, 500, anchor="end", mono=True)
     return t.card(w, h, body)
 
 
@@ -373,20 +372,20 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
     weeks = [x for x in (stats.get("weeks") or []) if x]
     wide = w > 400
     body = (
-        t.text(28, 32, "Contributions", 11, t.muted)
-        + t.text(w - 28, 32, f"last 12 months · {stats.get('contributions', 0):,}",
-                 9, t.muted, 400, anchor="end", mono=True)
+        t.text(28, 36, "Contributions", 14, t.muted)
+        + t.text(w - 28, 36, f"last 12 months · {stats.get('contributions', 0):,}",
+                 11.5, t.muted, 400, anchor="end", mono=True)
     )
     if not wide:
         cols, cell, gap = 27, 6, 2
         spans = [weeks[-2 * cols:-cols], weeks[-cols:]]
-        x0, y0, foot = 32, 66, h - 24
+        x0, y0, foot = 32, 72, h - 22
     else:
         cols = 53
         cell, gap = (15, 4) if w > 800 else (8, 2)
         spans = [weeks[-cols:]]
         x0 = (w - (cols * (cell + gap) - gap)) / 2
-        y0, foot = (60, h - 20) if w > 800 else (72, h - 42)
+        y0, foot = (64, h - 18) if w > 800 else (72, h - 42)
     block_h = 7 * (cell + gap) - gap
     for bi, block in enumerate(spans):
         by = y0 + bi * (block_h + 12)
@@ -400,20 +399,20 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
                     op = 0.32 if count < 3 else (0.58 if count < 6 else 0.88)
                     body += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="1.5" '
                              f'fill="{t.accent}" fill-opacity="{op}"/>')
-    body += t.text(28, foot,
-                   f"{stats.get('current_streak', 0)} day streak · "
-                   f"longest {stats.get('longest_streak', 0)} · "
-                   f"{stats.get('contributions', 0):,} contributions",
-                   10, t.muted, 400, mono=True)
+    streak = (f"{stats.get('current_streak', 0)} day streak · "
+              f"longest {stats.get('longest_streak', 0)}")
+    if wide:
+        streak += f" · {stats.get('contributions', 0):,} contributions"
+    body += t.text(28, foot, streak, 12.5, t.muted, 400, mono=True)
     return t.card(w, h, body)
 
 
 def band(t: Theme, w=None, h=116):
-    w = w or W(4)
+    w = w or W(3)
     body = (
-        t.text(28, 34, "Working principle", 11, t.muted)
-        + t.text(28, 68, "Understand the layer below the one you're working on.", 18, t.ink, 500)
-        + t.text(28, 94, "Backend services · Linux · Dubai", 11, t.muted)
+        t.text(28, 36, "Working principle", 14, t.muted)
+        + t.text(28, 74, "Understand the layer below the one you're working on.", 22, t.ink, 500)
+        + t.text(28, 102, "Backend services · Linux · Dubai", 13.5, t.muted)
     )
     return t.card(w, h, body)
 
@@ -442,18 +441,18 @@ def wide_cards(t: Theme):
         "hero": hero(t),
         "bootdev": bootdev_card(t),
         "p1": project_card(t, "gator",
-                           ["An RSS aggregator: fetch feeds,", "store posts, serve them, keep", "the store current."], "Go · Postgres"),
+                           ["Fetch RSS feeds, store", "posts, serve them, and", "keep the store current."], "Go · Postgres"),
         "p2": project_card(t, "go-server-docker",
-                           ["A Go service taken from source", "to a running container: build,", "image, run."], "Go · Docker"),
+                           ["A Go service from source", "to a running container:", "build, image, run."], "Go · Docker"),
         "p3": project_card(t, "rag-search-engine",
-                           ["Retrieval built by hand, to see", "what the libraries hide: chunk,", "embed, rank."], "Python · Postgres"),
+                           ["Retrieval built by hand:", "chunk, embed, rank, and", "see what libraries hide."], "Python · Postgres"),
         "p4": project_card(t, "kubernetes-deployment-labs",
-                           ["Backend workloads deployed,", "broken, and recovered until", "the manifests hold."], "K8s · YAML"),
+                           ["Backends deployed, then", "broken and recovered", "until manifests hold."], "K8s · YAML"),
         "now": now_card(t),
         "stack": stack_card(t),
         "languages": languages_card(t, CELL_W),
         "stats": stats_card(t),
-        "contrib": contrib_card(t, W(4)),
+        "contrib": contrib_card(t, W(3)),
         "band": band(t),
     }
 
@@ -466,21 +465,21 @@ def wide(t: Theme):
     row3 = row2 + boot_h + gap
     row4 = row3 + CELL_H + gap
     row5 = row4 + CELL_H + gap
+    row6 = row5 + CELL_H + gap
     pos = {
         # full-width hero
         "hero": (0, 0),
-        # boot.dev tall card beside a 2x2 block of projects
+        # boot.dev tall card beside two stacked projects
         "bootdev": (0, row2),
-        "p1": (2 * step, row2), "p2": (3 * step, row2),
-        "p3": (2 * step, row2 + CELL_H + gap), "p4": (3 * step, row2 + CELL_H + gap),
-        # bottom row: now | stack | stats (fills the width, no holes)
-        "now": (0, row3), "stack": (step, row3),
-        "languages": (2 * step, row3), "stats": (3 * step, row3),
-        "contrib": (0, row4),
-        "band": (0, row5),
+        "p1": (2 * step, row2), "p2": (2 * step, row2 + CELL_H + gap),
+        # projects continue under boot.dev, then the small cards
+        "p3": (0, row3), "p4": (step, row3), "now": (2 * step, row3),
+        "stack": (0, row4), "stats": (step, row4), "languages": (2 * step, row4),
+        "contrib": (0, row5),
+        "band": (0, row6),
     }
     bottom = max(y + int(cards[n].split('height="', 1)[1].split('"', 1)[0]) for n, (x, y) in pos.items())
-    return compose(t, cards, pos, W(4) + 48, bottom + 24)
+    return compose(t, cards, pos, W(3) + 48, bottom + 24)
 
 
 def narrow(t: Theme):
@@ -510,10 +509,11 @@ def narrow(t: Theme):
 def mobile_hero(t: Theme):
     cx, cy, r = 44, 56, 34
     body = (
-        t.text(92, 50, "Hamad Noor", 26, t.bright, 650)
-        + t.text(92, 72, "Full-stack, backend-focused engineer in Dubai", 9, t.muted, 500, mono=True)
-        + t.text(24, 156, "Building reliable Go and Python", 18, t.ink, 500)
-        + t.text(24, 182, "services, using AI with notes to engineer.", 18, t.ink, 500)
+        t.text(92, 50, "Hamad Noor", 30, t.bright, 650)
+        + t.text(92, 74, "Backend engineer in Dubai", 10.5, t.muted, 500, mono=True)
+        + t.text(24, 152, "Building reliable Go and", 18, t.ink, 500)
+        + t.text(24, 178, "Python services, using AI", 18, t.ink, 500)
+        + t.text(24, 204, "with notes to engineer.", 18, t.ink, 500)
         + f'<path d="M24 222 H{CELL_W - 24}" stroke="{t.stroke}"/>'
         + t.text(24, 252, "Open to collaboration", 10.5, t.muted)
         + avatar(t, cx, cy, r)
@@ -524,11 +524,11 @@ def mobile_hero(t: Theme):
 
 def mobile_band(t: Theme):
     body = (
-        t.text(24, 44, "Working principle", 11, t.muted)
-        + t.text(24, 84, "Understand the layer", 18, t.ink, 500)
-        + t.text(24, 108, "below the one you're", 18, t.ink, 500)
-        + t.text(24, 132, "working on.", 18, t.ink, 500)
-        + t.text(24, 172, "Backend services · Linux · Dubai", 10.5, t.muted)
+        t.text(24, 46, "Working principle", 14, t.muted)
+        + t.text(24, 86, "Understand the layer", 20, t.ink, 500)
+        + t.text(24, 112, "below the one you're", 20, t.ink, 500)
+        + t.text(24, 138, "working on.", 20, t.ink, 500)
+        + t.text(24, 176, "Backend services · Linux · Dubai", 12.5, t.muted)
     )
     return t.card(CELL_W, CELL_H, body)
 
