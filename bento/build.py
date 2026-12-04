@@ -146,7 +146,8 @@ STATS_FALLBACK = {
     "commits": 177, "prs": 81, "issues": 2, "active_days": 47,
     "contributions": 207, "weeks": [],
     "languages": [["Python", 13], ["JavaScript", 4], ["Shell", 3], ["Go", 3], ["Lua", 1]],
-    "language_total": 27,
+    "language_total": 27, "stars": 0, "contributed": 1,
+    "current_streak": 0, "longest_streak": 0,
     "as_of": "2026-12",
 }
 
@@ -192,6 +193,7 @@ def _fetch(login="Hamadn"):
             weeks { contributionDays { contributionCount } }
           }
         }
+        repositoriesContributedTo(first: 1) { totalCount }
       }
     }"""
     data = _api("/graphql", token, {"query": query, "variables": {"login": login}})
@@ -205,6 +207,17 @@ def _fetch(login="Hamadn"):
         if not r["fork"] and r.get("language") and r["size"] > 0
     )
 
+    counts = [d["contributionCount"] for d in days]
+    longest = run = 0
+    for c in counts:
+        run = run + 1 if c else 0
+        longest = max(longest, run)
+    current = 0
+    for c in reversed(counts):
+        if not c:
+            break
+        current += 1
+
     return {
         "commits": coll["totalCommitContributions"],
         "prs": _api(f"/search/issues?q=author:{login}+is:pr&per_page=1", token)["total_count"],
@@ -214,6 +227,10 @@ def _fetch(login="Hamadn"):
         "weeks": [[d["contributionCount"] for d in w["contributionDays"]] for w in cal["weeks"]],
         "languages": [list(x) for x in lang_counts.most_common(5)],
         "language_total": sum(lang_counts.values()),
+        "stars": sum(r.get("stargazers_count", 0) for r in repos),
+        "contributed": data["data"]["user"]["repositoriesContributedTo"]["totalCount"],
+        "current_streak": current,
+        "longest_streak": longest,
         "as_of": datetime.date.today().strftime("%Y-%m"),
     }
 
@@ -237,6 +254,28 @@ def load_stats():
 
 
 STATS = load_stats()
+
+
+def stats_card(t: Theme, w=None, h=CELL_H, stats=None):
+    w = w or CELL_W
+    stats = stats or STATS
+    items = [
+        (stats.get("stars", 0), "stars"),
+        (stats.get("commits", 0), "commits"),
+        (stats.get("prs", 0), "PRs"),
+        (stats.get("issues", 0), "issues"),
+        (stats.get("contributed", 0), "contributed"),
+        (stats.get("active_days", 0), "active days"),
+    ]
+    body = t.text(28, 32, "GitHub", 11, t.muted)
+    cols = 2 if w < 270 else 3
+    colw = (w - 56) / cols
+    for i, (value, label) in enumerate(items):
+        x = 28 + (i % cols) * colw
+        y = 86 + (i // cols) * 58 if cols == 2 else 82 + (i // cols) * 64
+        body += t.text(x, y, f"{value:,}", 24, t.ink, 650)
+        body += t.text(x, y + 20, label, 9, t.muted, 500, mono=True)
+    return t.card(w, h, body)
 
 
 def hero(t: Theme, w=None, h=CELL_H):
@@ -362,7 +401,9 @@ def contrib_card(t: Theme, w=None, h=CELL_H, stats=None):
                     body += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="1.5" '
                              f'fill="{t.accent}" fill-opacity="{op}"/>')
     body += t.text(28, foot,
-                   f"{stats.get('active_days', 0)} active days · {stats.get('commits', 0)} commits",
+                   f"{stats.get('current_streak', 0)} day streak · "
+                   f"longest {stats.get('longest_streak', 0)} · "
+                   f"{stats.get('contributions', 0):,} contributions",
                    10, t.muted, 400, mono=True)
     return t.card(w, h, body)
 
@@ -410,7 +451,8 @@ def wide_cards(t: Theme):
                            ["Backend workloads deployed,", "broken, and recovered until", "the manifests hold."], "K8s · YAML"),
         "now": now_card(t),
         "stack": stack_card(t),
-        "languages": languages_card(t),
+        "languages": languages_card(t, CELL_W),
+        "stats": stats_card(t),
         "contrib": contrib_card(t, W(4)),
         "band": band(t),
     }
@@ -432,7 +474,8 @@ def wide(t: Theme):
         "p1": (2 * step, row2), "p2": (3 * step, row2),
         "p3": (2 * step, row2 + CELL_H + gap), "p4": (3 * step, row2 + CELL_H + gap),
         # bottom row: now | stack | stats (fills the width, no holes)
-        "now": (0, row3), "stack": (step, row3), "languages": (2 * step, row3),
+        "now": (0, row3), "stack": (step, row3),
+        "languages": (2 * step, row3), "stats": (3 * step, row3),
         "contrib": (0, row4),
         "band": (0, row5),
     }
@@ -449,11 +492,12 @@ def narrow(t: Theme):
         "now": now_card(t),
         "stack": stack_card(t),
         "languages": languages_card(t, CELL_W),
+        "stats": stats_card(t),
         "contrib": contrib_card(t, CELL_W),
         "band": mobile_band(t),
     }
     order = ["hero", "bootdev", "p1", "p2", "p3", "p4", "now", "stack",
-             "languages", "contrib", "band"]
+             "languages", "stats", "contrib", "band"]
     pos, y = {}, 0
     for name in order:
         svg = cards[name]
@@ -587,17 +631,6 @@ readme = f'''<p align="center">
 
 </details>
 
-<br>
-
-## GitHub stats
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/stats-dark.svg"><img src="profile/stats.svg" alt="GitHub stats" width="49%"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/top-langs-dark.svg"><img src="profile/top-langs.svg" alt="Top languages" width="49%"></picture>
-</p>
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/streak-dark.svg"><img src="profile/streak.svg" alt="GitHub streak" width="60%"></picture>
-</p>
 '''
 README_PATH = (OUT.parent / "README.md") if OUT.name == "bento" else (OUT / "README.bento.md")
 README_PATH.write_text(readme, encoding="utf-8")
