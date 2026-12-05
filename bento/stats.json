@@ -479,7 +479,8 @@
       0,
       0,
       43,
-      23
+      23,
+      0
     ]
   ],
   "languages": [
@@ -507,7 +508,7 @@
   "language_total": 27,
   "stars": 0,
   "contributed": 1,
-  "current_streak": 2,
+  "current_streak": 0,
   "longest_streak": 5,
   "as_of": "2026-12"
 }
